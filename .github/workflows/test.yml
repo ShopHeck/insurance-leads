@@ -1,4 +1,4 @@
-name: engine-tests
+name: ci
 on: [push, pull_request]
 jobs:
   test:
@@ -8,4 +8,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tests/engine.test.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run engine regression tests
+        run: node tests/engine.test.cjs
+      - name: Check Python ingester syntax
+        run: python3 -m py_compile scripts/fmcsa_mo_pull.py scripts/mo_sos_import.py scripts/market_scout.py scripts/market_watch.py
