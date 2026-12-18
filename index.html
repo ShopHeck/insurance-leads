@@ -1,0 +1,3508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MO Insurance Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a0a; --ink2:#3d3d3d; --ink3:#6b6b6b; --faint:#a3a3a3;
+    --paper:#fafafa; --card:#ffffff; --line:#e5e5e5; --soft:#f1f1f1;
+    --red:#c2263f; --good:#0f7a52; --amber:#8a6d1d; --blue:#1d4ed8;
+    --line-soft:#ececec; --ink-faint:#8a8a8a; --paper-raised:#ffffff;
+    --ink-soft:#5c5c5c; --brick:#a33b3b;
+  }
+  *{box-sizing:border-box;margin:0}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{background:var(--paper);color:var(--ink);font:400 13.5px/1.5 Inter,system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow:hidden}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .tnum{font-feature-settings:"tnum" 1;font-variant-numeric:tabular-nums}
+  .hint{color:var(--ink3);font-size:12px;line-height:1.45;display:block;margin:4px 0 0}
+  button{font-family:inherit}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#d4d4d4;border-radius:6px;border:2px solid var(--paper)}
+
+  /* ---------- header ---------- */
+  header{flex:none;height:60px;display:flex;align-items:center;gap:14px;padding:0 22px;
+    border-bottom:1px solid var(--line);background:var(--paper)}
+  .burger{border:1px solid var(--line);background:var(--card);border-radius:8px;width:34px;height:34px;
+    font-size:15px;cursor:pointer;color:var(--ink2);line-height:1}
+  .burger:hover{border-color:var(--ink3)}
+  .wordmark{font-weight:700;font-size:15px;letter-spacing:-.02em;white-space:nowrap}
+  .wordmark span{font-weight:400;color:var(--ink3)}
+  .savenote{font:400 11.5px "IBM Plex Mono",monospace;color:var(--ink3)}
+  header .sp{flex:1}
+  #runNote{font:400 11.5px "IBM Plex Mono",monospace;color:var(--ink3)}
+  .pill{border:1px solid var(--ink);border-radius:99px;padding:8px 18px;font:500 12.5px Inter,sans-serif;
+    background:none;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .pill.fill{background:var(--ink);color:var(--paper)}
+  .pill:hover{opacity:.82}
+  .pill:disabled{opacity:.35;cursor:default}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;
+    font:500 12px Inter,sans-serif;color:var(--ink);cursor:pointer}
+  .btn:hover{border-color:var(--ink3)}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn.warn{color:var(--red);border-color:#e3b7bf}
+  .btn:disabled{opacity:.4;cursor:default}
+
+  /* ---------- pipeline ---------- */
+  .pipe{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+  .pl{padding:14px 22px 12px;border:0;border-right:1px solid var(--line);cursor:pointer;
+    background:var(--paper);text-align:left;font:inherit;color:inherit}
+  .pl:last-child{border-right:0}
+  .pl:hover{background:var(--soft)}
+  .pl.on{background:var(--ink);color:var(--paper)}
+  .pl.on .pl-l,.pl.on .pl-s{color:#a3a3a3}
+  .pl-n{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.05;
+    font-feature-settings:"tnum" 1}
+  .pl-l{display:block;margin-top:5px;font-size:10.5px;font-weight:600;text-transform:uppercase;
+    letter-spacing:.09em;color:var(--ink3)}
+  .pl-s{display:block;font-size:11px;color:var(--ink3);margin-top:1px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------- toolbar ---------- */
+  .tbar{flex:none;padding:10px 22px;border-bottom:1px solid var(--line);display:flex;
+    align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
+  .seg button{border:0;background:none;padding:6px 13px;font:500 12px Inter,sans-serif;color:var(--ink3);
+    cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--ink);color:var(--paper)}
+  .seg button .c{opacity:.65;font-weight:400}
+  #search{border:1px solid var(--line);border-radius:99px;background:var(--card);padding:7px 15px;
+    font:400 12.5px Inter,sans-serif;width:240px;outline:none;color:var(--ink)}
+  #search:focus{border-color:var(--ink3)}
+  .moref{position:relative}
+  .moref summary{list-style:none;cursor:pointer;font:500 12px Inter;color:var(--ink3);
+    border:1px solid var(--line);border-radius:99px;padding:6px 13px;background:var(--card);user-select:none}
+  .moref summary::-webkit-details-marker{display:none}
+  .moref[open] summary{color:var(--ink);border-color:var(--ink3)}
+  .moref .mpanel{position:absolute;top:calc(100% + 6px);left:0;z-index:15;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:240px;
+    box-shadow:0 8px 30px rgba(10,10,10,.08);display:flex;flex-direction:column;gap:8px}
+  .toggle{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .toggle input{accent-color:var(--ink)}
+  #tierChips{display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+  #chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:99px;padding:4px 11px;font:400 11px "IBM Plex Mono",monospace;
+    color:var(--ink2);background:var(--card);cursor:pointer}
+  .chip[aria-pressed="false"]{opacity:.38;text-decoration:line-through}
+
+  /* ---------- body grid ---------- */
+  .body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 364px;min-height:0}
+  .twrap{overflow:auto;min-width:0}
+  .empty{padding:70px 30px;text-align:center;color:var(--ink3);font-size:14px}
+  .empty .mono{display:block;margin-top:8px;font-size:12px;color:var(--faint)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{position:sticky;top:0;background:var(--paper);z-index:2;text-align:left;
+    font:600 10.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);
+    padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  thead th:first-child,tbody td:first-child{padding-left:22px}
+  thead th.sortable{cursor:pointer;user-select:none}
+  thead th.sortable:hover{color:var(--ink)}
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:340px;
+    overflow:hidden;text-overflow:ellipsis}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--soft)}
+  td .clamp{display:inline-block;max-width:300px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+  .date,.zip,.pid,.src,.val,.phone{font-family:"IBM Plex Mono",monospace;font-size:11.5px}
+  .addr{font-weight:500}
+  .src,.date{color:var(--ink3)}
+  .truncnote{padding:10px 22px;font-size:12px;color:var(--ink3);border-top:1px solid var(--line)}
+
+  /* tags */
+  .linetag{display:inline-block;border:1px solid var(--ink3);border-radius:4px;
+    font:600 9.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;
+    color:var(--ink2);margin-right:4px}
+  .linetag.business_auto{border-color:var(--blue);color:var(--blue)}
+  .linetag.homeowners{border-color:var(--good);color:var(--good)}
+  .linetag.commercial{border-color:var(--amber);color:var(--amber)}
+  .flagtag{display:inline-block;border-radius:4px;font:600 9.5px Inter,sans-serif;text-transform:uppercase;
+    letter-spacing:.06em;padding:2px 6px;margin-right:4px;border:1px solid var(--ink3);color:var(--ink2)}
+  .flagtag.urgent{border-color:var(--red);color:var(--red)}
+  .flagtag.good{border-color:var(--good);color:var(--good)}
+  .flagtag.bundle{border-color:var(--blue);color:var(--blue)}
+  .flagtag.muted{background:var(--soft);border-color:var(--line);color:var(--ink3)}
+  .tiertag{font:700 11px "IBM Plex Mono",monospace;border-radius:4px;padding:2px 8px;margin-right:4px}
+  .tiertag.tA{background:var(--ink);color:var(--paper)}
+  .tiertag.tB{border:1px solid var(--ink3);color:var(--ink)}
+  .tiertag.tC{color:var(--faint)}
+  .vmark{font-family:"IBM Plex Mono",monospace;margin-left:5px;font-size:11px}
+  .vmark.ok{color:var(--good)} .vmark.bad{color:var(--red)}
+  .dnc-flag{font:700 9.5px "IBM Plex Mono",monospace;color:var(--red);border:1px solid var(--red);
+    border-radius:3px;padding:1px 4px;margin-left:5px;letter-spacing:.06em}
+  .no-match{font:400 10px "IBM Plex Mono",monospace;color:var(--faint);margin-left:5px}
+
+  /* ---------- right rail ---------- */
+  .rail{border-left:1px solid var(--line);overflow-y:auto;padding:4px 22px 40px;min-width:0}
+  .rail section{padding:16px 0;border-bottom:1px solid var(--line)}
+  .rail section:last-child{border-bottom:0}
+  .rail h2{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;
+    color:var(--ink3);margin-bottom:10px}
+  .ostats{font-size:12px;color:var(--ink3);margin:-4px 0 10px}
+  .todo{display:flex;flex-direction:column}
+  .todo a{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);
+    text-decoration:none;color:var(--ink);font-size:12.5px}
+  .todo a:first-child{border-top:1px solid var(--line)}
+  .todo a:hover{background:var(--soft)}
+  .todo a.urg{color:var(--red)}
+  .todo .c{color:var(--ink3);font-size:11.5px;white-space:nowrap;font-family:"IBM Plex Mono",monospace}
+  .todo .clear{padding:10px 2px;color:var(--ink3);font-size:12.5px;border-top:1px solid var(--line)}
+  .erow{display:flex;align-items:center;gap:8px;padding:6px 0;flex-wrap:wrap}
+  .erow .lbl2{flex:1;font-size:12.5px;color:var(--ink2)}
+  .erow input[type=number]{width:58px;border:1px solid var(--line);border-radius:6px;padding:5px 7px;
+    font:500 11.5px "IBM Plex Mono",monospace}
+  .erow .note{flex:1 1 100%;font:400 11px "IBM Plex Mono",monospace;color:var(--ink3)}
+  .erow .btn{padding:5px 11px;font-size:11.5px}
+  .packbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);
+    background:var(--card);border-radius:10px;padding:9px 12px;margin-bottom:6px;cursor:pointer;font-size:12.5px}
+  .packbtn:hover{border-color:var(--ink3)}
+  .packbtn:disabled{opacity:.4;cursor:default}
+  .packbtn .pk-nm{flex:1;font-weight:500}
+  .packbtn .pk-ct{font:600 13px "IBM Plex Mono",monospace}
+  .packbtn .pk-sub{display:block;font-size:11px;color:var(--ink3);font-weight:400}
+  #exportNote{font:500 11.5px "IBM Plex Mono",monospace;color:var(--good);padding:6px 0;display:block}
+  .compliance-box{border:1px solid #e3b7bf;background:#fdf4f5;border-radius:10px;padding:10px 12px;
+    font-size:11.5px;line-height:1.45;color:var(--ink2);margin-top:10px}
+  .compliance-box b{color:var(--red);display:block;margin-bottom:3px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  .compliance-box ul{padding-left:16px;margin:4px 0 0}
+  .compliance-box li{margin-bottom:4px}
+
+  /* ---------- drawer ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(10,10,10,.25);opacity:0;pointer-events:none;
+    transition:opacity .25s;z-index:19}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;left:0;bottom:0;width:420px;max-width:92vw;background:var(--paper);
+    border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .28s cubic-bezier(.32,.72,.28,1);
+    z-index:20;display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .dhead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;
+    border-bottom:1px solid var(--line)}
+  .dhead .dt{font-weight:700;font-size:14px;letter-spacing:-.01em}
+  .dhead .x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--ink3);line-height:1}
+  .dbody{flex:1;overflow-y:auto;padding:6px 22px 50px}
+  .dsec{padding:16px 0;border-bottom:1px solid var(--line)}
+  .dsec h3{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);
+    margin-bottom:10px}
+  .dsec label{display:block;font-size:11.5px;color:var(--ink3);margin:8px 0 3px}
+  .dsec input[type=text],.dsec input[type=password],.dsec input[type=number],.dsec input[type=date],.dsec select{
+    width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 11px;
+    font:400 12.5px Inter,sans-serif;outline:none;color:var(--ink)}
+  .dsec input:focus,.dsec select:focus{border-color:var(--ink3)}
+  .frow{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .frow .full{grid-column:1/-1}
+  .addrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:4px}
+  .premium-badge{font:600 8.5px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em;
+    border:1px solid var(--faint);color:var(--ink3);border-radius:99px;padding:2px 7px;margin-left:8px;vertical-align:2px}
+  .impbox{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;margin-bottom:10px}
+  .impbox b{display:block;font-size:12.5px;margin-bottom:2px}
+  .impbox .note{font:400 11px "IBM Plex Mono",monospace;color:var(--good);display:block;margin-top:5px}
+  .market{display:grid;grid-template-columns:auto 1fr auto;gap:4px 9px;align-items:center;
+    padding:7px 0;border-bottom:1px solid var(--soft);font-size:12.5px}
+  .market input{accent-color:var(--ink)}
+  .market .name{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+  .market .kind{font:400 9.5px "IBM Plex Mono",monospace;color:var(--faint);text-transform:uppercase}
+  .market .meta{grid-column:2;font-size:11px;color:var(--ink3)}
+  .market .meta .stale{color:var(--red);font-weight:600}
+  .pullstat{grid-column:2;font-size:10.5px}
+  .pullstat.ok{color:var(--good)} .pullstat.err{color:var(--red)} .pullstat.busy{color:var(--amber)}
+  .ledger{max-height:160px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);
+    margin-top:10px;padding:6px 10px;font-size:11px}
+  .ledger .entry{display:flex;gap:8px;padding:2px 0}
+  .ledger .t{color:var(--faint)}
+  .ledger .stamp{font-weight:600;text-transform:uppercase;font-size:9.5px;letter-spacing:.06em}
+  .ledger .stamp.ok,.ledger .stamp.verified,.ledger .stamp.saved{color:var(--good)}
+  .ledger .stamp.err,.ledger .stamp.failed{color:var(--red)}
+  .ledger .stamp.skip{color:var(--amber)}
+  .ledger .stamp.info,.ledger .stamp.search,.ledger .stamp.candidate{color:var(--ink3)}
+  .saleslog{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:8px}
+  .saleslog summary{cursor:pointer;padding:9px 12px;font:500 12px Inter;color:var(--ink2);list-style:none;user-select:none}
+  .saleslog summary::-webkit-details-marker{display:none}
+  .saleslog[open] summary{border-bottom:1px solid var(--line)}
+  .saleslog>div{padding:8px 12px}
+  .salerow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;padding:5px 0;
+    border-bottom:1px solid var(--soft)}
+  .salerow:last-child{border-bottom:0}
+  .salerow .mono{font-size:11px;color:var(--ink3)}
+  #syncNote{font:400 11px "IBM Plex Mono",monospace;color:var(--ink3);display:block;margin-top:6px}
+  .sandboxnotice{position:fixed;bottom:14px;left:14px;z-index:30;max-width:420px;background:var(--ink);
+    color:var(--paper);border-radius:10px;padding:12px 16px;font-size:12px;line-height:1.5}
+
+  /* ---------- lead sheet ---------- */
+  .sheet{position:fixed;top:0;right:0;bottom:0;width:430px;max-width:92vw;background:var(--ink);color:var(--paper);
+    transform:translateX(102%);transition:transform .28s cubic-bezier(.32,.72,.28,1);z-index:21;
+    padding:24px;overflow-y:auto}
+  .sheet.open{transform:none}
+  .sheet .close{position:absolute;top:16px;right:18px;background:none;border:0;color:#a3a3a3;
+    font-size:22px;cursor:pointer;line-height:1}
+  .sheet h3{font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.12em;color:#a3a3a3;
+    margin-bottom:12px}
+  .sheet .addr-big{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+  .sheet .sub{color:#a3a3a3;font-size:12px;margin-top:5px}
+  .sheet .kv{display:grid;grid-template-columns:112px 1fr;gap:7px 14px;margin-top:16px;font-size:12.5px}
+  .sheet .kv .k{color:#8a8a8a;font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding-top:2px}
+  .sheet .kv .v{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.5;word-break:break-word}
+  .sheet .flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .sheet .flagtag{border-color:#3a3a3a;color:#d4d4d4}
+  .sheet .flagtag.urgent{border-color:var(--red);color:#ff8296}
+  .sheet .flagtag.good{border-color:var(--good);color:#4fd6a4}
+  .sheet .flagtag.bundle{border-color:#60a5fa;color:#93c5fd}
+  .sheet .hr{height:1px;background:#2a2a2a;margin:18px 0}
+  .sheet .sedit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .sheet .sedit label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8a8a8a;margin-bottom:4px}
+  .sheet .sedit input,.sheet .sedit select{width:100%;background:#181818;color:var(--paper);border:1px solid #3a3a3a;
+    border-radius:8px;padding:8px 10px;font:500 12px Inter,sans-serif;outline:none}
+  .sheet .sedit input:focus,.sheet .sedit select:focus{border-color:#a3a3a3}
+  .sheet .sbtn{display:block;width:100%;margin-top:8px;padding:10px;border-radius:99px;border:1px solid #3a3a3a;
+    background:none;color:var(--paper);font:500 12.5px Inter;cursor:pointer;text-align:center;text-decoration:none}
+  .sheet .sbtn:hover{border-color:#6b6b6b}
+
+  @media (max-width:1150px){
+    .body{grid-template-columns:1fr}
+    .rail{border-left:0;border-top:1px solid var(--line)}
+    .pipe{grid-template-columns:repeat(3,1fr)}
+    .pl:nth-child(3){border-right:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- ============ drawer: sources & settings ============ -->
+<aside class="drawer" id="drawer" aria-label="Sources and settings">
+  <div class="dhead">
+    <span class="dt">Sources &amp; settings</span>
+    <button class="x" id="drawerClose" aria-label="Close">×</button>
+  </div>
+  <div class="dbody">
+
+    <section class="dsec">
+      <h3>Missouri Direct Importers</h3>
+      <div class="impbox">
+        <b>1. FMCSA Business Auto (Priority 1)</b>
+        <span class="hint">Import <code>data/mo_fmcsa_leads.json</code> from <code>python3 scripts/fmcsa_mo_pull.py</code> or a raw FMCSA carrier CSV/JSON. Includes direct officer phone/email (<code>skipTraceNeeded: false</code>).</span>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+          <button class="btn primary" id="importFmcsaBtn">Import FMCSA JSON/CSV</button>
+          <input type="file" id="fmcsaFile" accept=".json,.csv" hidden>
+        </div>
+        <span class="note" id="fmcsaNote"></span>
+      </div>
+
+      <div class="impbox">
+        <b>2. County Recorder of Deeds (Homeowners)</b>
+        <span class="hint">Drop a CSV/JSON export from St. Louis, Jefferson, or St. Francois County Recorder of Deeds (grantee/buyer, property address, recording date, sale amount).</span>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+          <button class="btn" id="importDeedBtn">Import Deeds CSV/JSON</button>
+          <input type="file" id="deedFile" accept=".csv,.json" hidden>
+        </div>
+        <span class="note" id="deedNote"></span>
+      </div>
+
+      <div class="impbox">
+        <b>3. Missouri SOS New Businesses (Commercial)</b>
+        <span class="hint">Import <code>data/mo_sos_leads.json</code> from <code>python3 scripts/mo_sos_import.py</code> or a raw MO Secretary of State LLC/Corp CSV. Flags high-need trades.</span>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+          <button class="btn" id="importSosBtn">Import MO SOS CSV/JSON</button>
+          <input type="file" id="sosFile" accept=".csv,.json" hidden>
+        </div>
+        <span class="note" id="sosNote"></span>
+      </div>
+
+      <div class="impbox">
+        <b>4. Permit Contractor Harvester (Commercial + Auto)</b>
+        <span class="hint">Spins off deduplicated commercial trade leads from loaded permit contractors and counts 12-month permit volume.</span>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+          <button class="btn" id="harvestContractorsBtn">Harvest contractors</button>
+        </div>
+        <span class="note" id="harvestNote"></span>
+      </div>
+    </section>
+
+    <section class="dsec">
+      <h3>Permit Pull (Homeowners &amp; Commercial)</h3>
+      <div class="frow">
+        <div class="full">
+          <label for="verticalSel">Permit Vertical</label>
+          <select id="verticalSel">
+            <option value="roofing">Roofing / Reroof (Homeowners)</option>
+            <option value="residential_build">New Residential &amp; Remodel (Homeowners)</option>
+            <option value="commercial_build">Commercial Buildout / Tenant Finish</option>
+          </select>
+        </div>
+        <div>
+          <label for="since">Issued on or after</label>
+          <input type="date" id="since">
+        </div>
+        <div>
+          <label for="until">Issued on or before</label>
+          <input type="date" id="until">
+        </div>
+        <div>
+          <label for="maxRows">Max permits per market</label>
+          <input type="number" id="maxRows" value="1000" min="25" max="10000" step="25">
+        </div>
+        <div style="display:flex;align-items:end;padding-bottom:8px;">
+          <label class="toggle" style="margin:0;"><input type="checkbox" id="forceFull"> Force full re-pull</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="dsec">
+      <h3>Open-Data Permit Markets</h3>
+      <div id="marketList"></div>
+      <div class="addrow">
+        <input type="text" id="addInput" placeholder="Clayton, MO · 63010 · Jefferson County, MO" aria-label="City, zip code, or county">
+        <button class="btn primary" id="addBtn">Find it</button>
+      </div>
+      <p class="hint">Searches Socrata &amp; ArcGIS Hub for open Missouri roofing/building permit portals and probes each candidate live.</p>
+      <div class="ledger mono" id="ledger" aria-live="polite"></div>
+      <label for="appToken">Socrata app token (optional)</label>
+      <input type="text" id="appToken" placeholder="Free token — avoids rate limits" autocomplete="off">
+    </section>
+
+    <section class="dsec">
+      <h3>Paid Permit Aggregators (MO)</h3>
+      <label for="permitStackKey">PermitStack API key <span class="premium-badge">MO permits</span></label>
+      <input type="password" id="permitStackKey" placeholder="pk_..." autocomplete="off">
+      <div class="frow" style="margin-top:6px;">
+        <div><label for="psCity">City (optional)</label><input type="text" id="psCity" placeholder="e.g. Chesterfield"></div>
+        <div><label for="psState">State</label><input type="text" id="psState" value="MO" maxlength="2" style="text-transform:uppercase;"></div>
+        <div><label for="psZip">Zip (optional)</label><input type="text" id="psZip" placeholder="e.g. 63010"></div>
+        <div><label for="psMinValue">Min $ value</label><input type="number" id="psMinValue" min="0" step="500"></div>
+      </div>
+      <p class="hint">Critical for Jefferson and St. Francois counties where open municipal APIs are sparse.</p>
+
+      <label for="shovelsKey" style="margin-top:14px;">Shovels API key <span class="premium-badge">MO permits</span></label>
+      <input type="password" id="shovelsKey" placeholder="Shovels API key" autocomplete="off">
+      <div class="frow" style="margin-top:6px;">
+        <div><label for="shovelsGeo">Zip or ST</label><input type="text" id="shovelsGeo" value="MO" placeholder="63010 or MO" style="text-transform:uppercase;"></div>
+        <div><label for="shovelsTagOv">Tag override</label><input type="text" id="shovelsTagOv" placeholder="optional"></div>
+      </div>
+    </section>
+
+    <section class="dsec">
+      <h3>Enrichment &amp; Compliance Providers</h3>
+      <label for="tracerfyKey">Tracerfy API key <span class="premium-badge">skip trace</span></label>
+      <input type="password" id="tracerfyKey" placeholder="pk_... — Homeowners &amp; Commercial only" autocomplete="off">
+      <label for="apifyToken">Apify token <span class="premium-badge">bulk</span></label>
+      <input type="password" id="apifyToken" placeholder="apify_api_..." autocomplete="off">
+      <label for="apifyActor">Apify actor</label>
+      <input type="text" id="apifyActor" placeholder="khadinakbar~skip-trace-property-owner" autocomplete="off">
+      <p class="hint">FMCSA Business Auto rows carry direct contact info (<code>skipTraceNeeded: false</code>) and automatically bypass Tracerfy/Apify.</p>
+      <label for="rvKey">RealValidito key <span class="premium-badge">DNC + litigator</span></label>
+      <input type="password" id="rvKey" placeholder="API key" autocomplete="off">
+      <label for="rvSecret">RealValidito secret</label>
+      <input type="password" id="rvSecret" placeholder="API secret" autocomplete="off">
+    </section>
+
+    <section class="dsec">
+      <h3>Cloud sync <span class="premium-badge" id="syncBadge">local only</span></h3>
+      <label for="syncUrl">Sync API URL</label>
+      <input type="text" id="syncUrl" placeholder="https://...up.railway.app" autocomplete="off">
+      <label for="syncToken">Sync token</label>
+      <input type="password" id="syncToken" placeholder="Bearer token" autocomplete="off">
+      <p class="hint">Optional hosted backup. Leave blank to keep all agency leads local in IndexedDB. Provider keys never upload.</p>
+      <button class="btn" id="syncNowBtn" style="margin-top:6px;">Sync now</button>
+      <span id="syncNote"></span>
+    </section>
+
+    <section class="dsec">
+      <h3>Records &amp; Dispositions</h3>
+      <details class="saleslog" id="costLogBox">
+        <summary>Enrichment cost log (<span id="costLogCount">0</span>)</summary>
+        <div id="costLogList"></div>
+      </details>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <button class="btn" id="importDispBtn" title="Upload agent call dispositions CSV (lead_key or address + disposition: quoted, x_date_logged, bound, bad_number, dnc, not_interested)">Import dispositions</button>
+        <button class="btn" id="exportEventsBtn">Events CSV</button>
+      </div>
+      <input type="file" id="dispFile" accept=".csv" hidden>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn" id="importCfg">Import markets</button>
+        <button class="btn" id="exportCfg">Export markets</button>
+        <button class="btn warn" id="resetData">Reset data</button>
+      </div>
+      <input type="file" id="cfgFile" accept=".json" hidden>
+    </section>
+
+  </div>
+</aside>
+
+<!-- ============ header ============ -->
+<header>
+  <button class="burger" id="drawerOpen" title="Sources &amp; settings" aria-label="Open sources and settings">☰</button>
+  <div class="wordmark">MO Insurance Desk <span>/ St. Louis · Jefferson · St. Francois · v1.0.0</span></div>
+  <span class="savenote" id="saveNote"></span>
+  <span class="sp"></span>
+  <span id="runNote"></span>
+  <button class="pill" id="exportCsv">Export CSV</button>
+  <button class="pill fill" id="pullBtn">Pull permits</button>
+</header>
+
+<!-- ============ pipeline ============ -->
+<div class="pipe" id="figures" hidden></div>
+
+<!-- ============ toolbar ============ -->
+<div class="tbar" id="filters" hidden>
+  <div class="seg" id="countyBar" aria-label="Missouri county filter">
+    <button data-county="target" class="on">All Target Counties</button>
+    <button data-county="St. Louis">St. Louis Co.</button>
+    <button data-county="Jefferson">Jefferson Co.</button>
+    <button data-county="St. Francois">St. Francois Co.</button>
+    <button data-county="all">All MO</button>
+  </div>
+  <div class="seg" id="seg">
+    <button data-seg="all" class="on">All</button>
+    <button data-seg="tierA">Tier A</button>
+    <button data-seg="dialready">Dial-ready</button>
+    <button data-seg="needsscrub">Needs scrub</button>
+    <button data-seg="xdate60">X-Date ≤60d</button>
+  </div>
+  <input type="search" id="search" placeholder="Search business, contact, USDOT, address, zip">
+  <details class="moref">
+    <summary>More filters</summary>
+    <div class="mpanel">
+      <label class="toggle"><input type="checkbox" id="hideDnc" checked> Hide DNC / tombstoned</label>
+      <label class="toggle"><input type="checkbox" id="ownerOccOnly"> Owner-occupied only</label>
+      <label class="toggle"><input type="checkbox" id="bundleOnly"> Multi-line bundles only</label>
+      <span id="tierChips">
+        <button class="chip" data-tier="A" aria-pressed="true">Tier A</button>
+        <button class="chip" data-tier="B" aria-pressed="true">Tier B</button>
+        <button class="chip" data-tier="C" aria-pressed="true">Tier C</button>
+      </span>
+    </div>
+  </details>
+  <span id="chips"></span>
+</div>
+
+<!-- ============ body: table + rail ============ -->
+<div class="body">
+  <main class="twrap">
+    <div class="empty" id="emptyState">
+      No Missouri insurance leads yet. Open Sources &amp; settings (☰) to import FMCSA carriers, county deeds, MO SOS filings, or pull permits.
+      <span class="mono">Target counties: St. Louis County · Jefferson County · St. Francois County, MO</span>
+    </div>
+    <table id="leadTable" hidden>
+      <thead><tr>
+        <th class="sortable" data-key="score">Tier <span class="arrow"></span></th>
+        <th class="sortable" data-key="line">Line <span class="arrow"></span></th>
+        <th class="sortable" data-key="county">County <span class="arrow"></span></th>
+        <th class="sortable" data-key="business_name">Entity / Contact <span class="arrow"></span></th>
+        <th class="sortable" data-key="address">Address <span class="arrow"></span></th>
+        <th class="sortable" data-key="phone">Phone / Email <span class="arrow"></span></th>
+        <th class="sortable" data-key="trigger_type">Trigger <span class="arrow"></span></th>
+        <th class="sortable" data-key="x_date">X-Date <span class="arrow"></span></th>
+        <th>Why this lead</th>
+        <th class="sortable" data-key="disposition">Disposition <span class="arrow"></span></th>
+      </tr></thead>
+      <tbody id="leadBody"></tbody>
+    </table>
+    <div class="truncnote" id="truncNote" hidden></div>
+  </main>
+
+  <aside class="rail">
+    <section>
+      <h2>Agent to-do</h2>
+      <div class="todo" id="todoList"></div>
+    </section>
+
+    <section>
+      <h2>Enrich &amp; compliance</h2>
+      <div class="erow">
+        <span class="lbl2">Verify addresses <span class="hint" style="display:inline;">(free Census)</span></span>
+        <input type="number" id="verifyCap" value="100" min="1" max="2000" step="25">
+        <button class="btn" id="verifyBtn">Verify</button>
+        <span class="note" id="verifyNote"></span>
+      </div>
+      <div class="erow">
+        <span class="lbl2">Skip-trace (Tracerfy)</span>
+        <input type="number" id="enrichCap" value="25" min="1" max="500" step="5">
+        <button class="btn" id="enrichBtn" disabled title="Add a Tracerfy API key in Sources &amp; settings">Enrich</button>
+        <span class="note" id="enrichCost"></span>
+      </div>
+      <div class="erow">
+        <span class="lbl2">Skip-trace (Apify)</span>
+        <input type="number" id="apifyCap" value="25" min="1" max="1000" step="5">
+        <button class="btn" id="apifyBtn" disabled title="Add an Apify token in Sources &amp; settings">Run</button>
+        <button class="btn" id="apifyResetMisses" title="Clear no-match stamps in view">Reset misses</button>
+        <span class="note" id="apifyNote"></span>
+      </div>
+      <div class="erow">
+        <span class="lbl2">Scrub DNC + litigators</span>
+        <button class="btn" id="dncBtn" disabled title="Add RealValidito key + secret in Sources &amp; settings">Scrub</button>
+        <span class="note" id="dncNote"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Agent queues &amp; export</h2>
+      <div class="ostats" id="queueStats"></div>
+      <div id="queueRow"></div>
+      <span id="exportNote"></span>
+      <div class="compliance-box" id="complianceBanner" role="note" aria-label="TCPA and DNC compliance reminder">
+        <b>TCPA / DNC Export Guardrails</b>
+        Consumer (<code>homeowners</code>) dial/SMS exports automatically drop DNC-listed, litigator, invalid, stale (&gt;31d), and tombstoned rows.
+        <ul>
+          <li>Pre-2023 federal TCPA Prior Express Written Consent (PEWC) rules still govern autodialed/prerecorded marketing calls &amp; texts (the FCC one-to-one rule was vacated in 2025, though carrier contracts may still require named-seller consent).</li>
+          <li>Honor all opt-outs within <strong>10 business days</strong> (FCC 26-67, effective Nov 25, 2026) and immediately set <code>disposition = "dnc"</code> here to permanently tombstone the lead from future exports.</li>
+        </ul>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<!-- ============ slide-over lead inspector ============ -->
+<aside class="sheet" id="sheet" aria-label="Lead detail"></aside>
+
+<div class="sandboxnotice" id="sandboxNotice" hidden>
+  Running inside a sandboxed preview — live API calls may be blocked here. Open <code>index.html</code> directly in Chrome/Safari to pull live data.
+</div>
+
+<!-- ==================== ENGINE ==================== -->
+<script id="engine">
+const ENGINE = (() => {
+  const PAGE_SIZE = 1000;
+  const TARGET_COUNTIES = ["St. Louis", "Jefferson", "St. Francois"];
+  const VALID_LINES = ["homeowners", "business_auto", "commercial"];
+  const VALID_DISPOSITIONS = ["new", "quoted", "x_date_logged", "bound", "not_interested", "bad_number", "dnc"];
+
+  // ------------------- Missouri geography & county classifier -------------------
+  const ST_LOUIS_COUNTY_ZIPS = new Set([
+    "63005","63011","63017","63021","63025","63026","63031","63032","63033","63034",
+    "63038","63040","63042","63043","63044","63045","63074","63088",
+    "63105","63114","63117","63119","63121","63122","63123","63124","63125","63126",
+    "63127","63128","63129","63130","63131","63132","63133","63134","63135","63136",
+    "63137","63138","63140","63141","63143","63144","63145","63146",
+  ]);
+  const ST_LOUIS_CITY_ZIPS = new Set([
+    "63101","63102","63103","63104","63106","63107","63108","63109","63110","63111",
+    "63112","63113","63115","63116","63118","63139","63147",
+  ]);
+  const JEFFERSON_ZIPS = new Set([
+    "63010","63012","63016","63019","63020","63023","63028","63030","63041","63047",
+    "63048","63049","63050","63051","63052","63053","63057","63065","63066","63070","63087",
+  ]);
+  const ST_FRANCOIS_ZIPS = new Set([
+    "63601","63624","63626","63628","63636","63637","63640","63651","63653","63655","63664","63673",
+  ]);
+
+  const ST_LOUIS_COUNTY_CITIES = new Set([
+    "CLAYTON","KIRKWOOD","WEBSTER GROVES","CHESTERFIELD","FLORISSANT","BALLWIN","MANCHESTER",
+    "MARYLAND HEIGHTS","CREVE COEUR","MEHLVILLE","OAKVILLE","SUNSET HILLS","FENTON","AFFTON",
+    "HAZELWOOD","BRIDGETON","UNIVERSITY CITY","WILDWOOD","EUREKA","VALLEY PARK","ELLISVILLE",
+    "TOWN AND COUNTRY","TOWN COUNTRY","LADUE","FRONTENAC","DES PERES","BRENTWOOD","MAPLEWOOD",
+    "RICHMOND HEIGHTS","OLIVETTE","OVERLAND","ST ANN","ST JOHN","JENNINGS","FERGUSON",
+    "BERKELEY","BELLEFONTAINE NEIGHBORS","BLACK JACK","SPANISH LAKE","LEMAY","SAPPINGTON",
+    "CONCORD","CRESTWOOD","GLENDALE","WARSON WOODS","ROCK HILL","SHREWSBURY","CLARKSON VALLEY",
+    "WINCHESTER","TWIN OAKS","WOODSON TERRACE","BRECKENRIDGE HILLS","EDMUNDSON","VINITA PARK",
+    "WELLSTON","PAGEDALE","NORMANDY","BEL NOR","BEL RIDGE","DELLWOOD","MOLINE ACRES","RIVERVIEW",
+    "GREEN PARK","GRANTWOOD VILLAGE","LAKESHIRE","MARLBOROUGH","OAKLAND","PASADENA HILLS",
+    "PASADENA PARK","PINE LAWN","NORTHWOODS","CALVERTON PARK","COOL VALLEY","COUNTRY CLUB HILLS",
+    "HANLEY HILLS","HILLSDALE","KINLOCH","BEVERLY HILLS","HUNTLEIGH","WESTWOOD","CHAMP",
+  ]);
+  const JEFFERSON_CITIES = new Set([
+    "ARNOLD","FESTUS","CRYSTAL CITY","HILLSBORO","DE SOTO","DESOTO","HERCULANEUM","PEVELY",
+    "IMPERIAL","BARNHART","HIGH RIDGE","HOUSE SPRINGS","CEDAR HILL","BYRNES MILL","DITTMER",
+    "KIMMSWICK","ANTONIA","MAPAVILLE","HEMATITE","GRUBVILLE","MORSE MILL","FLETCHER",
+    "LIGUORI","OLYMPIAN VILLAGE","PARKDALE","SCOTSDALE","HORINE","VALLES MINES","OTTO","MURPHY",
+  ]);
+  const ST_FRANCOIS_CITIES = new Set([
+    "FARMINGTON","PARK HILLS","BONNE TERRE","DESLOGE","LEADINGTON","LEADWOOD","BISMARCK",
+    "KNOB LICK","DOE RUN","FRENCH VILLAGE","IRON MOUNTAIN","ELVINS","FLAT RIVER","ESTHER",
+    "RIVERMINES","TERRE DU LAC",
+  ]);
+
+  function normCityName(s) {
+    let t = String(s || "").toUpperCase();
+    t = t.replace(/\./g, "").replace(/'/g, "").replace(/-/g, " ");
+    t = t.replace(/\bSAINT\b/g, "ST");
+    t = t.replace(/\bSTE\b/g, "STE");
+    t = t.replace(/[^A-Z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    return t;
+  }
+
+  function classifyMissouriCounty({ county, city, zip } = {}) {
+    const rawCounty = String(county || "").trim();
+    if (rawCounty) {
+      const nc = normCityName(rawCounty);
+      if (/\bST LOUIS CITY\b|\bCITY OF ST LOUIS\b/.test(nc)) return "Other MO";
+      if (/\bST FRANCOIS\b/.test(nc)) return "St. Francois";
+      if (/\bJEFFERSON\b/.test(nc)) return "Jefferson";
+      if (/\bST LOUIS\b/.test(nc)) return "St. Louis";
+    }
+    const z = String(zip || "").replace(/\D/g, "").slice(0, 5);
+    if (z.length === 5) {
+      if (ST_FRANCOIS_ZIPS.has(z)) return "St. Francois";
+      if (JEFFERSON_ZIPS.has(z)) return "Jefferson";
+      if (ST_LOUIS_COUNTY_ZIPS.has(z)) return "St. Louis";
+      if (ST_LOUIS_CITY_ZIPS.has(z)) return "Other MO";
+    }
+    const c = normCityName(city);
+    if (c) {
+      if (ST_FRANCOIS_CITIES.has(c)) return "St. Francois";
+      if (JEFFERSON_CITIES.has(c)) return "Jefferson";
+      if (ST_LOUIS_COUNTY_CITIES.has(c)) return "St. Louis";
+    }
+    return "Other MO";
+  }
+
+  function isTargetMissouriCounty(leadOrCounty) {
+    const c = typeof leadOrCounty === "string"
+      ? leadOrCounty
+      : (leadOrCounty && leadOrCounty.county) || classifyMissouriCounty(leadOrCounty || {});
+    return TARGET_COUNTIES.includes(c);
+  }
+
+  // ------------------- dedupe keys & normalization helpers -------------------
+  function normAddr(s) {
+    return String(s || "").toUpperCase()
+      .replace(/[.,]/g, "")
+      .replace(/\b(APARTMENT|APT|UNIT|STE|SUITE|BLDG|BUILDING|LOT)\b\.?/g, "#")
+      .replace(/#+/g, " # ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function normEntity(s) {
+    return String(s || "").toUpperCase()
+      .replace(/[^A-Z0-9]+/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function leadKey(l) {
+    if (!l) return "";
+    const st = String(l.state || "MO").trim().toUpperCase() || "MO";
+    const line = String(l.line || "homeowners").toLowerCase();
+    if (line === "business_auto") {
+      const dot = String(l.usdot || "").replace(/\D/g, "");
+      if (dot) return `${st}|DOT|${dot}`;
+      const fallback = normEntity(l.business_name || l.contact_name || l.address || "");
+      return `${st}|DOT|${fallback || "UNKNOWN"}`;
+    }
+    if (line === "commercial") {
+      const ent = normEntity(l.business_name || l.contractor || l.ownerName || l.contact_name || "");
+      if (ent) return `${st}|BIZ|${ent}`;
+      return `${st}|BIZ|${normAddr(l.address) || "UNKNOWN"}`;
+    }
+    const city = normCityName(l.city || "") || "UNKNOWN";
+    const addr = normAddr(l.address || "") || "UNKNOWN";
+    return `${st}|HOME|${city}|${addr}`;
+  }
+
+  // ------------------- residential / commercial / occupancy / roof -------------------
+  const RESIDENTIAL_HINTS = ["RESIDENTIAL", "DWELLING", "SINGLE FAMILY", "SINGLE-FAMILY",
+    "1 OR 2 FAMILY", "DUPLEX", "TOWNHOME", "TOWNHOUSE", "MANUFACTURED HOME", "MOBILE HOME",
+    "CONDOMINIUM", "CONDO", "HOMEOWNER", "HOUSE", "GARAGE"];
+  const COMMERCIAL_HINTS = ["COMMERCIAL", "INDUSTRIAL", "WAREHOUSE", "RETAIL", "OFFICE",
+    "TENANT FINISH", "TENANT IMPROVEMENT", "BUILD OUT", "BUILDOUT", "RESTAURANT",
+    "MUNICIPAL", "GOVERNMENT", "SCHOOL", "CHURCH", "HOTEL", "MOTEL", "HOSPITAL",
+    "MANUFACTURING", "APARTMENT", "MULTIFAMILY", "MULTI-FAMILY", "MIXED USE", "MIXED-USE", "STOREFRONT"];
+  const DEFAULT_RESIDENTIAL_VALUES = ["RESIDENTIAL", "DWELLING", "SINGLE FAMILY", "1 OR 2 FAMILY", "DUPLEX", "R", "SFR"];
+  const DEFAULT_COMMERCIAL_VALUES = ["COMMERCIAL", "INDUSTRIAL", "APARTMENT", "MULTIFAMILY",
+    "MULTI-FAMILY", "MIXED USE", "MIXED-USE", "OFFICE", "RETAIL", "C", "COM"];
+
+  const FAMILY_TRUST_RE = /\b(FAMILY|LIVING|REVOCABLE|REV|MARITAL|SURVIVOR'?S?|JOINT)\b.{0,20}\bTRUST\b|\bTRUST(EE|EES)?\b.{0,20}\b(FAMILY|LIVING|REVOCABLE)\b/;
+  const BUILDER_RE = /\b(LLC|L\.L\.C|INC|CORP|LTD|LP|LLP|HOMES|HOMEBUILDER|BUILDERS?|CONSTRUCTION|DEVELOP\w*|PROPERTIES|VENTURES|HOLDINGS|COMMUNITIES|GROUP|COMPANIES|REALTY|ENTERPRISES|CONTRACTING|ROOFING|TRUCKING)\b/;
+  const isBuilderName = name => {
+    const n = String(name || "").toUpperCase();
+    if (FAMILY_TRUST_RE.test(n)) return false;
+    return BUILDER_RE.test(n);
+  };
+  const OWNER_NA_RE = /^(N\/?A|NONE|NULL|NOT APPLICABLE|NOT APPLICABLE\.)$/;
+  const OWNER_PERSON_RE = /^(PR|P\.R\.?)$|THIS IS NOT A BUSINESS|NOT A BUSINESS|INDIVIDUAL|HOMEOWNER/;
+  const OWNER_INST_RE = /\bHOSPITAL\b|\bHOUSING AUTHORITY\b|\bCOUNTY OF\b|\bCITY OF\b|\bSCHOOL DISTRICT\b|\bCHURCH\b|\bMINISTRIES\b/;
+
+  function classifyOwnerType(ownerBusiness, ownerName) {
+    const biz = String(ownerBusiness || "").trim();
+    const name = String(ownerName || "").trim();
+    if (!biz && !name) return null;
+    const joined = [biz, name].filter(Boolean).join(" | ").toUpperCase();
+    if (OWNER_INST_RE.test(joined)) return "commercial";
+    if ((biz && isBuilderName(biz)) || (name && isBuilderName(name))) return "commercial";
+    const b = biz.toUpperCase();
+    if (OWNER_PERSON_RE.test(b)) return "residential";
+    if ((!biz || OWNER_NA_RE.test(b)) && name && !isBuilderName(name) && !OWNER_INST_RE.test(name.toUpperCase()))
+      return "residential";
+    return null;
+  }
+
+  function addrKey(s) {
+    return String(s || "").toUpperCase().replace(/[.,#]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function mailingDiffers(mail, prop) {
+    const a = addrKey(mail), b = addrKey(prop);
+    if (!a || !b || a === b) return false;
+    const head = b.split(" ").slice(0, 3).join(" ");
+    return !(head && a.includes(head));
+  }
+  function classifyOccupancy({ ownerBusiness, ownerName, ownerMailing, propertyAddress, landuse, unitsRes, residential } = {}) {
+    const kind = classifyOwnerType(ownerBusiness, ownerName);
+    if (kind === "commercial" || residential === "commercial") return "institutional";
+    if (mailingDiffers(ownerMailing, propertyAddress)) return "absentee";
+    const units = Number(unitsRes);
+    const lu = landuse == null || landuse === "" ? null : Number(landuse);
+    if ((Number.isFinite(units) && units >= 3) || lu === 2 || lu === 3) return "multifamily";
+    if ((kind === "residential" || residential === "residential") && (lu == null || lu === 1) && !(Number.isFinite(units) && units >= 3))
+      return "owner_occupied";
+    return "unknown";
+  }
+  function occupantFresh(l, flags) {
+    if (!l || !(l.contact_name || l.ownerName)) return true;
+    if (l.ownerSource === "tracerfy" || l.ownerSource === "apify" || l.ownerSource === "deed") return true;
+    return !(flags && flags.ownerStale);
+  }
+
+  const ROOF_LIFE_YRS = 22;
+  function roofProfile(intents, issuedDate, today) {
+    const src = intents || {};
+    const last = [src.reroof, src["new-roof"], src["new-build"], src.co, src.roof].filter(Boolean).sort().at(-1) || null;
+    if (!last) return null;
+    const ms = Date.parse(last);
+    if (!Number.isFinite(ms)) return null;
+    const nowMs = today ? Date.parse(String(today).slice(0, 10) + "T00:00:00Z") : Date.now();
+    const yrs = (nowMs - ms) / 3.156e10;
+    if (yrs < 0) return null;
+    const roofWindow = yrs >= 15 ? "replacement" : yrs <= 1 ? "new" : "midlife";
+    return {
+      lastRoofDate: String(last).slice(0, 10),
+      roofAgeYrs: Math.round(yrs * 10) / 10,
+      roofYearsLeft: Math.max(0, Math.round((ROOF_LIFE_YRS - yrs) * 10) / 10),
+      roofWindow,
+      roofTrigger: roofWindow === "new" ? "new_roof_discount" : roofWindow === "replacement" ? "underwriting_risk" : null,
+    };
+  }
+
+  // ------------------- contractor utilities & trade classifier -------------------
+  const CONTRACTOR_SKIP_RE = /^(OWNER|HOME ?OWNER|SELF|N ?A|NONE|TBD|UNKNOWN|PROPERTY OWNER|OWNER BUILDER|SAME|VACANT|PRIVATE|GENERAL PUBLIC)\b/;
+  const TRADE_KEYWORDS = [
+    ["roofing", /\b(ROOF|ROOFING|SHINGLE|GUTTER|EXTERIOR|SIDING)\b/],
+    ["trucking", /\b(TRUCK|TRUCKING|HAULING|LOGISTICS|FREIGHT|TRANSPORT|CARTAGE|EXPRESS|DELIVERY|TOWING)\b/],
+    ["excavating", /\b(EXCAVAT|GRADING|DIRT|EARTHWORK|SITEWORK|DEMOLITION|PAVING|ASPHALT|CONCRETE)\b/],
+    ["hvac", /\b(HVAC|HEATING|COOLING|AIR CONDITION|MECHANICAL|REFRIGERATION)\b/],
+    ["plumbing", /\b(PLUMB|PLUMBING|SEWER|DRAIN|SEPTIC)\b/],
+    ["electrical", /\b(ELECTRIC|ELECTRICAL|WIRING|SOLAR|GENERATOR)\b/],
+    ["landscaping", /\b(LANDSCAP|LAWN|TREE SERVICE|IRRIGATION|TURF|HARDSCAP)\b/],
+    ["auto", /\b(AUTO|AUTOMOTIVE|COLLISION|BODY SHOP|TIRE|GARAGE|DIESEL|MOTOR)\b/],
+    ["restaurant", /\b(RESTAURANT|CATERING|BAKERY|CAFE|GRILL|TAVERN|BAR & GRILL|PIZZA|BISTRO|FOOD TRUCK)\b/],
+    ["contracting", /\b(CONTRACT|CONSTRUCTION|BUILDERS?|REMODEL|CARPENTRY|FRAMING|DRYWALL|PAINTING|FENCING|FLOORING|MASONRY|GENERAL CONTRACT)\b/],
+  ];
+  function classifyTradeCategory(text) {
+    const u = String(text || "").toUpperCase();
+    if (!u) return "";
+    for (const [cat, re] of TRADE_KEYWORDS) if (re.test(u)) return cat;
+    return "";
+  }
+  function isHighNeedTrade(text) {
+    return !!classifyTradeCategory(text);
+  }
+  function asPartyName(v) {
+    if (v == null || v === "") return "";
+    if (typeof v === "object")
+      return String(v.name || v.contractor_name || v.company || v.business_name || v.applicant_name || "").trim();
+    return String(v).trim();
+  }
+  function contractorFromPermit(raw) {
+    if (!raw || typeof raw !== "object") return "";
+    const direct = asPartyName(raw.contractor_name) || asPartyName(raw.contractor)
+      || asPartyName(raw.applicant_name) || asPartyName(raw.applicant)
+      || asPartyName(raw.company_name);
+    if (direct) return direct;
+    const enr = raw.enrichment;
+    if (enr && typeof enr === "object")
+      return asPartyName(enr.contractor_name) || asPartyName(enr.contractor) || asPartyName(enr.applicant_name);
+    return "";
+  }
+  function keepBetterContractor(next, prev) {
+    if (!next) return next;
+    const n = String(next.contractor || "").trim();
+    const p = prev ? String(prev.contractor || "").trim() : "";
+    if (!n && p) next.contractor = p;
+    return next;
+  }
+
+  // ------------------- dates & X-Date math -------------------
+  const safeDate = s => (s && /^\d{4}-\d{2}-\d{2}$/.test(String(s).trim())) ? String(s).trim() : null;
+  const nextDay = s => new Date(Date.parse(s + "T00:00:00Z") + 864e5).toISOString().slice(0, 10);
+  function fmtDate(v) {
+    if (v === null || v === undefined || v === "") return "";
+    if (typeof v === "number") return new Date(v).toISOString().slice(0, 10);
+    const s = String(v).trim();
+    const iso = s.slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+    const us = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (us) return `${us[3]}-${us[1].padStart(2, "0")}-${us[2].padStart(2, "0")}`;
+    return "";
+  }
+  function addMonthsIso(dateStr, months) {
+    const s = safeDate(dateStr);
+    if (!s) return "";
+    const [y, m, d] = s.split("-").map(Number);
+    const totalM = (m - 1) + (Number(months) || 0);
+    const ny = y + Math.floor(totalM / 12);
+    const nm = ((totalM % 12) + 12) % 12;
+    const maxD = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+    const nd = Math.min(d, maxD);
+    return `${String(ny).padStart(4, "0")}-${String(nm + 1).padStart(2, "0")}-${String(nd).padStart(2, "0")}`;
+  }
+  function daysBetween(fromIso, toIso) {
+    const a = safeDate(fromIso), b = safeDate(toIso);
+    if (!a || !b) return null;
+    return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+  }
+  function daysUntil(dateStr, today) {
+    const t = safeDate(today) || new Date().toISOString().slice(0, 10);
+    return daysBetween(t, safeDate(dateStr));
+  }
+  function ageDaysFrom(dateStr, today) {
+    const t = safeDate(today) || new Date().toISOString().slice(0, 10);
+    const d = daysBetween(safeDate(dateStr), t);
+    return d == null ? Infinity : d;
+  }
+  function computeXDate(l) {
+    if (!l) return "";
+    if (safeDate(l.x_date)) return safeDate(l.x_date);
+    if (safeDate(l.pending_cancel_date)) return safeDate(l.pending_cancel_date);
+    if (safeDate(l.renewal_date)) return safeDate(l.renewal_date);
+    const anchor = safeDate(l.deed_transfer_date) || safeDate(l.formation_date)
+      || safeDate(l.trigger_date) || safeDate(l.issued_date) || safeDate(l.recent_permit_date);
+    return anchor ? addMonthsIso(anchor, 12) : "";
+  }
+  function isXDateUpcoming(l, windowDays = 60, today) {
+    const xd = computeXDate(l);
+    if (!xd) return false;
+    const d = daysUntil(xd, today);
+    return d != null && d >= 0 && d <= windowDays;
+  }
+
+  // ------------------- Permit verticals & built-in MO sources -------------------
+  const ROOFING_INTENT_RULES = [
+    ["reroof", ["REROOF","RE-ROOF","RE ROOF","ROOF REPLACEMENT","REPLACE ROOF",
+      "REPLACEMENT OF ROOF","TEAR OFF","TEAR-OFF","SHINGLE REPLACEMENT","REPLACE SHINGLE",
+      "ROOF OVER","ROOF CHANGE OUT","CHANGE OUT ROOF"]],
+    ["repair", ["ROOF REPAIR","REPAIR ROOF","ROOF LEAK","LEAK REPAIR","PATCH ROOF","STORM DAMAGE","HAIL"]],
+    ["new-roof", ["NEW CONSTRUCTION","NEW SINGLE FAMILY","NEW SFR","NEW DWELLING","NEW RESIDENCE","NEW HOME"]],
+  ];
+  const RES_BUILD_INTENT_RULES = [
+    ["co", ["CERTIFICATE OF OCCUPANCY","CERT OF OCCUPANCY","CERTIFICATE OF COMPLETION"]],
+    ["new-build", ["NEW CONSTRUCTION","NEW SINGLE FAMILY","NEW SINGLE-FAMILY","NEW SFR",
+      "NEW DWELLING","NEW RESIDENCE","NEW HOME","NEW TOWNHO","NEW DUPLEX","CONSTRUCT NEW"]],
+    ["remodel", ["REMODEL","RENOVATION","ADDITION","ALTERATION","BASEMENT FINISH","KITCHEN","DECK","GARAGE"]],
+  ];
+  const COM_BUILD_INTENT_RULES = [
+    ["commercial-new", ["NEW COMMERCIAL","NEW WAREHOUSE","NEW RETAIL","NEW OFFICE","NEW BUILDING"]],
+    ["tenant-finish", ["TENANT FINISH","TENANT IMPROVEMENT","BUILD OUT","BUILDOUT","INTERIOR FINISH","COMMERCIAL ALTERATION","COMMERCIAL REMODEL"]],
+  ];
+
+  const VERTICALS = {
+    roofing: {
+      id: "roofing", label: "Roofing / Reroof",
+      like: ["%REROOF%", "%RE-ROOF%", "%RE ROOF%", "% ROOF%", "ROOF %", "%ROOFING%", "%SHINGLE%"],
+      re: /RE-?ROOF|\bROOF|ROOF\b|SHINGLE/,
+      exclude: ["PROOF", "ROOFTOP UNIT", "ROOF TOP UNIT", "RTU", "ROOF SIGN", "ROOF ANTENNA", "ROOF LADDER"],
+      intents: ROOFING_INTENT_RULES, defaultIntent: "reroof", fallback: "%ROOF%",
+      psCategory: "roofing", shovelsTag: "roofing",
+    },
+    residential_build: {
+      id: "residential_build", label: "New Residential & Remodel",
+      like: ["%NEW SINGLE%", "%NEW RESIDENCE%", "%NEW DWELLING%", "%NEW HOME%", "%REMODEL%", "%ADDITION%", "%CERTIFICATE OF OCC%"],
+      re: /NEW SINGLE|NEW RESIDENCE|NEW DWELLING|NEW HOME|NEW CONSTRUCTION|REMODEL|ADDITION|CERT(?:IFICATE|\.)? OF OCC/,
+      exclude: ["NEW HOME DEPOT"],
+      intents: RES_BUILD_INTENT_RULES, defaultIntent: "remodel", fallback: "%RESIDENTIAL%",
+      psCategory: "residential", shovelsTag: "new_construction",
+    },
+    commercial_build: {
+      id: "commercial_build", label: "Commercial Buildout",
+      like: ["%COMMERCIAL%", "%TENANT FINISH%", "%TENANT IMPROVEMENT%", "%BUILD OUT%", "%WAREHOUSE%", "%RETAIL%"],
+      re: /COMMERCIAL|TENANT FINISH|TENANT IMPROVEMENT|BUILD ?OUT|WAREHOUSE|RETAIL|OFFICE/,
+      exclude: [],
+      intents: COM_BUILD_INTENT_RULES, defaultIntent: "tenant-finish", fallback: "%COMMERCIAL%",
+      psCategory: "commercial", shovelsTag: "commercial",
+    },
+  };
+
+  // Built-in MO open-data sources (users can add any discovered MO Socrata/ArcGIS portal via Find it).
+  const BUILTIN_SOURCES = {
+    st_louis_county_mo: {
+      kind: "arcgis",
+      url: "https://maps8.stlouisco.com/arcgis/rest/services/OpenData/BuildingPermits/MapServer/0/query",
+      dataset: "St. Louis County Building Permits (ArcGIS)",
+      keyword_fields: ["WORK_DESC", "PERMIT_TYPE", "SUB_TYPE"],
+      address_fields: ["SITE_ADDR"],
+      date_field: "ISSUE_DATE", id_field: "PERMIT_NO", desc_field: "WORK_DESC",
+      contractor_field: "CONTRACTOR", owner_field: "OWNER_NAME",
+      value_field: "EST_COST", status_field: "STATUS",
+      city_field: "CITY", zip_field: "ZIP", class_field: "PERMIT_CLASS",
+      residential_values: ["RESIDENTIAL", "R", "SINGLE FAMILY"],
+      county: "St. Louis", state: "MO",
+    },
+  };
+
+  let ACTIVE_ID = "roofing";
+  const V = () => VERTICALS[ACTIVE_ID] || VERTICALS.roofing;
+  function setVertical(id) { if (VERTICALS[id]) ACTIVE_ID = id; }
+
+  function classifyIntent(description) {
+    const text = String(description || "").toUpperCase();
+    for (const [intent, phrases] of V().intents)
+      if (phrases.some(p => text.includes(p))) return intent;
+    return V().defaultIntent;
+  }
+
+  function classifyByFields(raw, lead, classField, residentialValues) {
+    const matchVal = (v, list) => list.some(rv => {
+      const RV = rv.toUpperCase();
+      return RV.length <= 2 ? v.trim() === RV : v.includes(RV);
+    });
+    if (classField && raw[classField]) {
+      const v = String(raw[classField] ?? "").toUpperCase();
+      const values = (residentialValues && residentialValues.length) ? residentialValues : DEFAULT_RESIDENTIAL_VALUES;
+      if (matchVal(v, values)) return "residential";
+      if (matchVal(v, DEFAULT_COMMERCIAL_VALUES)) return "commercial";
+    }
+    const text = String(lead.description || "").toUpperCase();
+    if (!text.trim()) return "unknown";
+    if (COMMERCIAL_HINTS.some(h => text.includes(h))) return "commercial";
+    if (RESIDENTIAL_HINTS.some(h => text.includes(h))) return "residential";
+    return "unknown";
+  }
+
+  function triggerFromPermit(lead, today) {
+    if (lead.line === "commercial") return "commercial_buildout";
+    const intent = String(lead.intent || "").toLowerCase();
+    if (intent === "reroof" || intent === "new-roof" || intent === "repair" || lead.vertical === "roofing") {
+      const rp = roofProfile({ reroof: lead.issued_date }, lead.issued_date, today);
+      if (rp && rp.roofWindow === "replacement") return "roof_aging_risk";
+      return "new_roof_permit";
+    }
+    if (intent === "new-build" || intent === "co") return "new_build_home";
+    return "home_remodel";
+  }
+
+  function normalize(cfg, sourceName, raw, today) {
+    const get = key => { const f = cfg[key]; return f ? String(raw[f] ?? "").trim() : ""; };
+    const address = (cfg.address_fields || []).map(f => String(raw[f] ?? "").trim()).filter(Boolean).join(" ");
+    const lat = cfg.lat_field ? Number(raw[cfg.lat_field]) : NaN;
+    const lon = cfg.lon_field ? Number(raw[cfg.lon_field]) : NaN;
+    const issued = fmtDate(raw[cfg.date_field]);
+    const lead = {
+      source: sourceName,
+      permit_id: get("id_field"),
+      issued_date: issued,
+      address,
+      city: cfg.city || get("city_field"),
+      state: (cfg.state || get("state_field") || "MO").toUpperCase(),
+      zip: get("zip_field"),
+      lat: Number.isFinite(lat) ? lat : null,
+      lon: Number.isFinite(lon) ? lon : null,
+      description: get("desc_field"),
+      contractor: get("contractor_field") || contractorFromPermit(raw),
+      disposition: "new",
+    };
+    if (!lead.zip && lead.city) {
+      const m = lead.city.match(/^(.*?)[,\s]+(\d{5})(?:-\d{4})?$/);
+      if (m) { lead.city = m[1].trim(); lead.zip = m[2]; }
+    }
+    let owner = get("owner_field").replace(/\s+/g, " ").trim();
+    if (owner && cfg.owner_type_field) {
+      const t = String(raw[cfg.owner_type_field] ?? "").trim().toUpperCase();
+      if (!(cfg.owner_type_values || ["OWNER"]).some(v => t === v.toUpperCase())) owner = "";
+    }
+    if (owner) { lead.ownerName = owner; lead.contact_name = owner; lead.ownerSource = "permit"; }
+    const ownerBiz = cfg.owner_business_field ? String(raw[cfg.owner_business_field] ?? "").trim() : "";
+    if (ownerBiz) lead.ownerBusiness = ownerBiz;
+    const evRaw = cfg.value_field ? String(raw[cfg.value_field] ?? "").replace(/[^0-9.]/g, "") : "";
+    const ev = evRaw === "" ? NaN : Number(evRaw);
+    lead.estimated_value = Number.isFinite(ev) && ev > 0 ? ev : null;
+    lead.permitStatus = cfg.status_field ? String(raw[cfg.status_field] ?? "").trim() : "";
+    if (cfg.contractor_phone_field) {
+      const cp = String(raw[cfg.contractor_phone_field] ?? "").trim();
+      if (cp) lead.contractorPhone = cp;
+    }
+    lead.residential = classifyByFields(raw, lead, cfg.class_field, cfg.residential_values);
+    const occType = classifyOwnerType(ownerBiz, owner);
+    if (occType === "commercial") lead.residential = "commercial";
+    else if (occType === "residential" && lead.residential !== "commercial") lead.residential = "residential";
+
+    lead.intent = classifyIntent(lead.description);
+    lead.vertical = ACTIVE_ID;
+    lead.permit_type = lead.intent === "reroof" || lead.intent === "new-roof" ? "reroof"
+      : (lead.intent === "new-build" || lead.intent === "co") ? "new_build" : "remodel";
+    lead.line = (lead.residential === "commercial" || ACTIVE_ID === "commercial_build") ? "commercial" : "homeowners";
+    if (lead.line === "commercial") {
+      lead.business_name = ownerBiz || (isBuilderName(owner) ? owner : "") || lead.contractor || owner || "";
+      lead.trade_category = classifyTradeCategory(lead.description + " " + lead.business_name) || "commercial";
+    } else {
+      lead.business_name = null;
+    }
+    lead.county = classifyMissouriCounty({ county: cfg.county || get("county_field"), city: lead.city, zip: lead.zip });
+    lead.occupancy = classifyOccupancy({
+      ownerBusiness: ownerBiz, ownerName: owner,
+      ownerMailing: cfg.owner_mail_field ? String(raw[cfg.owner_mail_field] ?? "").trim() : "",
+      propertyAddress: lead.address, residential: lead.residential,
+    });
+    lead.trigger_type = triggerFromPermit(lead, today);
+    lead.trigger_date = issued;
+    lead.x_date = computeXDate(lead);
+    const rp = lead.line === "homeowners" && (lead.permit_type === "reroof" || lead.permit_type === "new_build")
+      ? roofProfile({ [lead.permit_type === "reroof" ? "reroof" : "new-build"]: issued }, issued, today)
+      : null;
+    if (rp) { lead.roof_age_yrs = rp.roofAgeYrs; lead.roof_window = rp.roofWindow; }
+    lead.skipTraceNeeded = !lead.phone;
+    lead.lead_key = leadKey(lead);
+    return lead;
+  }
+
+  // ------------------- FMCSA Business Auto normalizer -------------------
+  function pick(raw, keys) {
+    if (!raw || typeof raw !== "object") return "";
+    for (const k of keys) {
+      if (raw[k] !== undefined && raw[k] !== null && raw[k] !== "") return raw[k];
+    }
+    return "";
+  }
+  function normalizeFmcsaRow(raw, today) {
+    if (!raw || typeof raw !== "object") return null;
+    const usdot = String(pick(raw, ["usdot", "dot_number", "USDOT", "DOT_NUMBER", "usdot_number"]) || "").replace(/\D/g, "");
+    const biz = String(pick(raw, ["business_name", "legal_name", "LEGAL_NAME", "dba_name", "DBA_NAME", "carrier_name"]) || "").trim();
+    if (!usdot && !biz) return null;
+    const contact = String(pick(raw, ["contact_name", "officer_1", "COMPANY_OFFICER_1", "OFFICER_1", "officer", "owner_name"]) || "").trim();
+    const phone = String(pick(raw, ["phone", "telephone", "TELEPHONE", "PHONE"]) || "").trim();
+    const email = String(pick(raw, ["email", "email_address", "EMAIL_ADDRESS", "EMAIL"]) || "").trim();
+    const address = String(pick(raw, ["address", "phy_street", "PHY_STREET", "street"]) || "").trim();
+    const city = String(pick(raw, ["city", "phy_city", "PHY_CITY"]) || "").trim();
+    const state = String(pick(raw, ["state", "phy_state", "PHY_STATE"]) || "MO").trim().toUpperCase();
+    const zip = String(pick(raw, ["zip", "phy_zip", "PHY_ZIP", "zip_code"]) || "").replace(/[^0-9-]/g, "").slice(0, 5);
+    const countyRaw = String(pick(raw, ["county", "phy_county", "COUNTY"]) || "").trim();
+    const county = classifyMissouriCounty({ county: countyRaw, city, zip });
+
+    const powerUnits = Number(pick(raw, ["power_units", "POWER_UNITS", "nbr_power_unit", "NBR_POWER_UNIT"])) || 0;
+    const totalDrivers = Number(pick(raw, ["total_drivers", "TOTAL_DRIVERS", "driver_total", "DRIVER_TOTAL"])) || 0;
+    const cdlDrivers = Number(pick(raw, ["cdl_drivers", "CDL_DRIVERS"])) || 0;
+    const mcNumber = String(pick(raw, ["mc_number", "MC_NUMBER", "docket_number", "DOCKET_NUMBER"]) || "").trim();
+    const carrierOp = String(pick(raw, ["carrier_op", "CARRIER_OPERATION", "carrier_operation"]) || "").trim();
+    const authStatus = String(pick(raw, ["authority_status", "AUTHORITY_STATUS", "common_stat", "COMMON_STAT"]) || "").trim();
+    const cargoTypes = String(pick(raw, ["cargo_types", "CARGO_TYPES", "cargo_carried"]) || "").trim();
+
+    const pendingCancelDate = fmtDate(pick(raw, ["pending_cancel_date", "PENDING_CANCEL_DATE", "cancel_effective_date", "CANCEL_DATE"]));
+    const renewalDate = fmtDate(pick(raw, ["renewal_date", "RENEWAL_DATE", "insurance_renewal_date", "policy_renewal_date", "x_date"]));
+    const regDate = fmtDate(pick(raw, ["registration_date", "add_date", "ADD_DATE", "mcs150_date", "MCS150_DATE", "authority_grant_date", "trigger_date"]));
+
+    const explicitTrigger = String(raw.trigger_type || "").trim();
+    let triggerType = explicitTrigger || "fmcsa_carrier";
+    let triggerDate = fmtDate(raw.trigger_date) || regDate || pendingCancelDate || renewalDate || "";
+
+    const cancelDays = pendingCancelDate ? daysUntil(pendingCancelDate, today) : null;
+    const renewDays = renewalDate ? daysUntil(renewalDate, today) : null;
+    const regAge = regDate ? ageDaysFrom(regDate, today) : Infinity;
+
+    if (!explicitTrigger) {
+      if (cancelDays != null && cancelDays >= 0 && cancelDays <= 30) {
+        triggerType = "fmcsa_pending_cancel";
+        triggerDate = pendingCancelDate;
+      } else if ((regAge >= 0 && regAge <= 45) || /pending/i.test(authStatus)) {
+        triggerType = "fmcsa_new_usdot";
+        triggerDate = regDate || (safeDate(today) || new Date().toISOString().slice(0, 10));
+      } else if (renewDays != null && renewDays >= 0 && renewDays <= 90) {
+        triggerType = "fmcsa_renewal_window";
+        triggerDate = renewalDate;
+      }
+    }
+
+    const lead = {
+      source: "fmcsa_mo",
+      line: "business_auto",
+      county,
+      usdot,
+      mc_number: mcNumber,
+      business_name: biz,
+      contact_name: contact,
+      ownerName: contact || biz,
+      phone: phone || null,
+      email: email || null,
+      phoneStatus: phone ? "found" : null,
+      phoneSource: phone ? "fmcsa" : null,
+      phoneType: raw.phoneType || null,
+      phoneDnc: raw.phoneDnc != null ? raw.phoneDnc : null,
+      dncScrub: raw.dncScrub || null,
+      dncScrubAt: raw.dncScrubAt || null,
+      skipTraceNeeded: false,
+      address, city, state: state || "MO", zip,
+      power_units: powerUnits,
+      total_drivers: totalDrivers,
+      cdl_drivers: cdlDrivers,
+      carrier_op: carrierOp,
+      authority_status: authStatus,
+      pending_cancel_date: pendingCancelDate,
+      renewal_date: renewalDate,
+      cargo_types: cargoTypes,
+      trigger_type: triggerType,
+      trigger_date: triggerDate,
+      issued_date: triggerDate,
+      x_date: computeXDate({ x_date: raw.x_date, pending_cancel_date: pendingCancelDate, renewal_date: renewalDate, trigger_date: triggerDate }),
+      disposition: VALID_DISPOSITIONS.includes(raw.disposition) ? raw.disposition : "new",
+    };
+    lead.lead_key = leadKey(lead);
+    return lead;
+  }
+
+  // ------------------- County Recorder of Deeds normalizer -------------------
+  function normalizeDeedRow(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const address = String(pick(raw, ["address", "property_address", "site_address", "street_address", "location"]) || "").trim();
+    if (!address) return null;
+    const grantee = String(pick(raw, ["contact_name", "grantee", "grantee_name", "buyer", "buyer_name", "owner_name"]) || "").trim();
+    const grantor = String(pick(raw, ["grantor", "grantor_name", "seller", "seller_name"]) || "").trim();
+    const city = String(pick(raw, ["city", "property_city", "municipality"]) || "").trim();
+    const state = String(pick(raw, ["state", "property_state"]) || "MO").trim().toUpperCase();
+    const zip = String(pick(raw, ["zip", "zip_code", "property_zip"]) || "").replace(/[^0-9]/g, "").slice(0, 5);
+    const countyRaw = String(pick(raw, ["county", "county_name"]) || "").trim();
+    const county = classifyMissouriCounty({ county: countyRaw, city, zip });
+    const recDate = fmtDate(pick(raw, ["deed_transfer_date", "recording_date", "recorded_date", "deed_date", "sale_date", "transfer_date"]));
+    const valRaw = String(pick(raw, ["estimated_value", "sale_amount", "sale_price", "consideration", "amount", "price"]) || "").replace(/[^0-9.]/g, "");
+    const val = valRaw ? Number(valRaw) : null;
+    const isCommercial = classifyOwnerType("", grantee) === "commercial";
+    const lead = {
+      source: "deeds_mo",
+      line: isCommercial ? "commercial" : "homeowners",
+      county,
+      address, city, state: state || "MO", zip,
+      contact_name: grantee,
+      ownerName: grantee,
+      ownerSource: grantee ? "deed" : null,
+      business_name: isCommercial ? grantee : null,
+      grantor,
+      deed_transfer_date: recDate,
+      estimated_value: Number.isFinite(val) && val > 0 ? val : null,
+      permit_type: "deed_transfer",
+      occupancy: isCommercial ? "institutional" : classifyOccupancy({ ownerName: grantee, propertyAddress: address, residential: "residential" }),
+      phone: String(pick(raw, ["phone"]) || "").trim() || null,
+      email: String(pick(raw, ["email"]) || "").trim() || null,
+      phoneStatus: raw.phone ? "found" : null,
+      skipTraceNeeded: !raw.phone,
+      trigger_type: "deed_transfer",
+      trigger_date: recDate,
+      issued_date: recDate,
+      x_date: computeXDate({ x_date: raw.x_date, deed_transfer_date: recDate }),
+      disposition: VALID_DISPOSITIONS.includes(raw.disposition) ? raw.disposition : "new",
+    };
+    lead.lead_key = leadKey(lead);
+    return lead;
+  }
+
+  // ------------------- Missouri SOS New Business normalizer -------------------
+  function normalizeMoSosRow(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const biz = String(pick(raw, ["business_name", "entity_name", "name", "corp_name", "company"]) || "").trim();
+    if (!biz) return null;
+    const entityType = String(pick(raw, ["entity_type", "type", "filing_type", "corp_type"]) || "LLC").trim();
+    const formationDate = fmtDate(pick(raw, ["formation_date", "date_formed", "filing_date", "created_date", "effective_date"]));
+    const charterNo = String(pick(raw, ["charter_no", "charter_number", "filing_number", "charter_id"]) || "").trim();
+    const contact = String(pick(raw, ["contact_name", "registered_agent", "agent_name", "organizer", "officer_name"]) || "").trim();
+    const address = String(pick(raw, ["address", "principal_address", "agent_address", "street"]) || "").trim();
+    const city = String(pick(raw, ["city", "principal_city", "agent_city"]) || "").trim();
+    const state = String(pick(raw, ["state", "principal_state", "agent_state"]) || "MO").trim().toUpperCase();
+    const zip = String(pick(raw, ["zip", "zip_code", "principal_zip", "agent_zip"]) || "").replace(/[^0-9]/g, "").slice(0, 5);
+    const countyRaw = String(pick(raw, ["county", "county_name"]) || "").trim();
+    const county = classifyMissouriCounty({ county: countyRaw, city, zip });
+    const desc = String(pick(raw, ["trade_category", "naics_desc", "purpose", "description"]) || "").trim();
+    const tradeCat = classifyTradeCategory(`${biz} ${desc}`) || (desc ? desc.toLowerCase() : "");
+    const phone = String(pick(raw, ["phone"]) || "").trim();
+    const email = String(pick(raw, ["email"]) || "").trim();
+    const isTrade = isHighNeedTrade(`${biz} ${desc}`);
+    const lead = {
+      source: "mo_sos",
+      line: "commercial",
+      county,
+      business_name: biz,
+      contact_name: contact,
+      ownerName: contact || biz,
+      entity_type: entityType,
+      formation_date: formationDate,
+      charter_no: charterNo,
+      trade_category: tradeCat || "general",
+      address, city, state: state || "MO", zip,
+      phone: phone || null,
+      email: email || null,
+      phoneStatus: phone ? "found" : null,
+      skipTraceNeeded: !phone,
+      trigger_type: isTrade ? "new_mo_llc_trades" : "new_mo_business",
+      trigger_date: formationDate,
+      issued_date: formationDate,
+      x_date: computeXDate({ x_date: raw.x_date, formation_date: formationDate }),
+      cross_sell_lines: /trucking|hauling|roofing|excavat|landscap|plumbing|hvac|electrical|contracting/i.test(tradeCat)
+        ? ["business_auto"] : [],
+      disposition: VALID_DISPOSITIONS.includes(raw.disposition) ? raw.disposition : "new",
+    };
+    lead.lead_key = leadKey(lead);
+    return lead;
+  }
+
+  // ------------------- Contractor Harvester (Permits -> Commercial leads) -------------------
+  function extractContractorsFromPermits(leads, today) {
+    const refToday = safeDate(today) || new Date().toISOString().slice(0, 10);
+    const cutoff12m = addMonthsIso(refToday, -12);
+    const byKey = new Map();
+    for (const row of leads || []) {
+      if (!row) continue;
+      const rawName = String(row.contractor || contractorFromPermit(row) || "").replace(/\s+/g, " ").trim();
+      if (!rawName) continue;
+      const ent = normEntity(rawName);
+      if (!ent || ent.length < 3 || CONTRACTOR_SKIP_RE.test(ent)) continue;
+      const st = String(row.state || "MO").toUpperCase() || "MO";
+      const k = `${st}|BIZ|${ent}`;
+      let rec = byKey.get(k);
+      if (!rec) {
+        rec = {
+          lead_key: k,
+          source: "permit_contractor",
+          line: "commercial",
+          business_name: rawName,
+          contact_name: "",
+          entity_type: /\bLLC\b/i.test(rawName) ? "LLC" : /\b(INC|CORP)\b/i.test(rawName) ? "Corp" : "Contractor",
+          county: row.county || classifyMissouriCounty(row),
+          city: row.city || "",
+          state: st,
+          zip: row.zip || "",
+          address: "",
+          phone: row.contractorPhone || null,
+          email: null,
+          phoneStatus: row.contractorPhone ? "found" : null,
+          phoneSource: row.contractorPhone ? "permit" : null,
+          skipTraceNeeded: !row.contractorPhone,
+          permit_count: 0,
+          total_permits_seen: 0,
+          recent_permit_date: "",
+          trade_category: "",
+          _trades: new Map(),
+          _counties: new Map(),
+          disposition: "new",
+        };
+        byKey.set(k, rec);
+      }
+      rec.total_permits_seen++;
+      const d = fmtDate(row.issued_date || row.trigger_date || "");
+      if (!d || !cutoff12m || d >= cutoff12m) rec.permit_count++;
+      if (d && (!rec.recent_permit_date || d > rec.recent_permit_date)) rec.recent_permit_date = d;
+      if (!rec.phone && row.contractorPhone) {
+        rec.phone = row.contractorPhone;
+        rec.phoneStatus = "found";
+        rec.phoneSource = "permit";
+        rec.skipTraceNeeded = false;
+      }
+      const cty = row.county || classifyMissouriCounty(row);
+      if (cty) rec._counties.set(cty, (rec._counties.get(cty) || 0) + 1);
+      const tc = classifyTradeCategory(`${rawName} ${row.description || ""} ${row.vertical || ""}`) || "contracting";
+      rec._trades.set(tc, (rec._trades.get(tc) || 0) + 1);
+    }
+    return [...byKey.values()].map(rec => {
+      const topCounty = [...rec._counties.entries()].sort((a, b) => b[1] - a[1])[0];
+      const topTrade = [...rec._trades.entries()].sort((a, b) => b[1] - a[1])[0];
+      rec.county = topCounty ? topCounty[0] : rec.county;
+      rec.trade_category = topTrade ? topTrade[0] : "contracting";
+      rec.trigger_type = "active_permit_contractor";
+      rec.trigger_date = rec.recent_permit_date;
+      rec.issued_date = rec.recent_permit_date;
+      rec.x_date = computeXDate(rec);
+      rec.cross_sell_lines = ["business_auto"];
+      delete rec._trades;
+      delete rec._counties;
+      return rec;
+    }).sort((a, b) => b.permit_count - a.permit_count || String(b.recent_permit_date).localeCompare(String(a.recent_permit_date)));
+  }
+
+  // ------------------- Multi-line bundle matcher -------------------
+  const tenDigits = p => {
+    const d = String(p || "").replace(/\D/g, "");
+    return /^1\d{10}$/.test(d) ? d.slice(1) : (/^\d{10}$/.test(d) ? d : null);
+  };
+  function normPerson(s) {
+    const t = String(s || "").toUpperCase().replace(/[^A-Z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    return t.split(" ").length >= 2 ? t : "";
+  }
+  function tagBundleMatches(leads) {
+    const bizPhones = new Set(), bizNames = new Set(), bizAddrs = new Set();
+    const homePhones = new Set(), homeNames = new Set(), homeAddrs = new Set();
+    for (const l of leads || []) {
+      const ph = tenDigits(l.phone);
+      const nm = normPerson(l.contact_name || l.ownerName);
+      const ad = l.address ? normAddr(l.address) : "";
+      if (l.line === "homeowners") {
+        if (ph) homePhones.add(ph);
+        if (nm) homeNames.add(nm);
+        if (ad) homeAddrs.add(ad);
+      } else {
+        if (ph) bizPhones.add(ph);
+        if (nm) bizNames.add(nm);
+        if (ad) bizAddrs.add(ad);
+      }
+    }
+    for (const l of leads || []) {
+      const ph = tenDigits(l.phone);
+      const nm = normPerson(l.contact_name || l.ownerName);
+      const ad = l.address ? normAddr(l.address) : "";
+      const hit = l.line === "homeowners"
+        ? ((ph && bizPhones.has(ph)) || (nm && bizNames.has(nm)) || (ad && bizAddrs.has(ad)))
+        : ((ph && homePhones.has(ph)) || (nm && homeNames.has(nm)) || (ad && homeAddrs.has(ad)));
+      l._bundleMatch = !!(hit || l.bundle_matched);
+    }
+    return leads;
+  }
+
+  // ------------------- Insurance Scoring (`scoreLead`) -------------------
+  const PERMIT_NEG_RE = /CANCEL|EXPIR|WITHDRAW|VOID|REVOK|DENIED/i;
+  function scoreLead(l, ctx) {
+    if (!l) return { score: 0, tier: "C" };
+    const c = ctx || {};
+    const today = c.today || null;
+    const dncStale = !!(c.dncStale || l.dncStale || l._dncStale);
+    const trig = String(l.trigger_type || "").toLowerCase();
+    const age = l.trigger_date || l.issued_date ? ageDaysFrom(l.trigger_date || l.issued_date, today) : 0;
+
+    let s = 0;
+    // Base urgency by trigger
+    if (trig === "fmcsa_pending_cancel") s += 45;
+    else if (trig === "fmcsa_new_usdot") s += (age <= 45 ? 40 : 25);
+    else if (trig === "deed_transfer") s += (age <= 30 ? 35 : 22);
+    else if (trig === "new_roof_permit") s += (age <= 45 ? 35 : 22);
+    else if (trig === "fmcsa_renewal_window") s += 30;
+    else if (trig === "commercial_buildout") s += 30;
+    else if (trig === "active_permit_contractor") s += ((Number(l.permit_count) || 0) >= 2 ? 25 : 18);
+    else if (trig === "new_mo_llc_trades") s += 25;
+    else if (trig === "roof_aging_risk" || trig === "new_build_home") s += 22;
+    else s += 15;
+
+    // Fleet / Value multipliers
+    if (Number(l.power_units) >= 3) s += 10;
+    const val = Number(l.estimated_value) || 0;
+    if ((l.line === "homeowners" && val >= 350000) || (l.line === "commercial" && val >= 100000)) s += 10;
+
+    // Contact & compliance modifiers
+    const isLitOrDnc = l.dncScrub === "litigator" || l.phoneDnc === true || l.disposition === "dnc";
+    const hasValidPhone = l.phoneStatus === "found" && !!l.phone && l.dncScrub !== "invalid" && !isLitOrDnc;
+    if (hasValidPhone) {
+      if (l.dncScrub === "clean" || l.phoneDnc === false) {
+        s += 15;
+        if (dncStale) s -= 5;   // exact -5 stale penalty
+      } else {
+        s += 8;                 // direct FMCSA/unscrubbed number present
+      }
+    }
+    if (l.email) s += 5;
+    if (l.verified === "match") s += 5;
+    if (l.line === "homeowners" && l.occupancy === "owner_occupied") s += 5;
+    if (isXDateUpcoming(l, 60, today)) s += 5;
+    if (l.permitStatus && PERMIT_NEG_RE.test(l.permitStatus)) s -= 18;
+
+    let score = Math.max(0, Math.min(100, Math.round(s)));
+    // Hard cap below Tier B (<50) for litigators or DNC-flagged numbers
+    if (isLitOrDnc) score = Math.min(score, 49);
+    const tier = score >= 75 ? "A" : score >= 50 ? "B" : "C";
+    return { score, tier };
+  }
+
+  // ------------------- Compliance & Ship-Gate Helpers -------------------
+  function isConsumerDialSafe(l, ctx) {
+    if (!l) return false;
+    const dncStale = !!(ctx && ctx.dncStale) || !!l.dncStale || !!l._dncStale;
+    if (l._tombstoned || l.disposition === "dnc") return false;
+    if (l.dncScrub === "litigator" || l.phoneDnc === true || l.dncScrub === "invalid") return false;
+    if (dncStale) return false;
+    if (l.permitStatus && PERMIT_NEG_RE.test(l.permitStatus)) return false;
+    return true;
+  }
+  function isDialExportSafe(l, ctx) {
+    if (!l) return false;
+    if (l._tombstoned || l.disposition === "dnc") return false;
+    if (l.dncScrub === "litigator" || l.dncScrub === "invalid") return false;
+    if (l.line === "homeowners") return isConsumerDialSafe(l, ctx);
+    if (l.phoneDnc === true) return false;
+    return true;
+  }
+
+  // ------------------- Rep-Readable Evidence Line -------------------
+  function evidenceLine(l, ctx) {
+    if (!l) return "";
+    const today = ctx && ctx.today;
+    const cty = l.county && l.county !== "Other MO" ? `${l.county} Co` : (l.city || "MO");
+    const parts = [];
+    if (l.line === "business_auto") {
+      if (l.usdot) parts.push(`USDOT ${l.usdot}`);
+      else if (l.business_name) parts.push(l.business_name);
+      if (l.power_units || l.total_drivers) {
+        const u = l.power_units ? `${l.power_units} unit${Number(l.power_units) === 1 ? "" : "s"}` : "";
+        const d = l.total_drivers ? `${l.total_drivers} driver${Number(l.total_drivers) === 1 ? "" : "s"}` : "";
+        parts.push([u, d].filter(Boolean).join(" / "));
+      }
+      parts.push(cty);
+      if (l.trigger_type === "fmcsa_pending_cancel") {
+        const days = daysUntil(l.pending_cancel_date || l.x_date, today);
+        parts.push(days != null ? `pending cancel in ${days}d` : "pending cancel");
+      } else if (l.trigger_type === "fmcsa_new_usdot") {
+        parts.push("new USDOT / authority");
+      } else if (l.renewal_date || l.x_date) {
+        const days = daysUntil(l.renewal_date || l.x_date, today);
+        parts.push(days != null && days >= 0 ? `renewal in ${days}d` : `x-date ${l.x_date || l.renewal_date}`);
+      }
+      if (l.phoneSource === "fmcsa" || l.skipTraceNeeded === false) parts.push("direct FMCSA contact");
+      return parts.join(" · ");
+    }
+    if (l.line === "commercial") {
+      if (l.trigger_type === "new_mo_llc_trades" || l.trigger_type === "new_mo_business") {
+        parts.push(`New MO ${l.entity_type || "LLC"}${l.formation_date ? ` (${l.formation_date})` : ""}`);
+      } else if (l.trigger_type === "commercial_buildout") {
+        parts.push(`Commercial permit${l.permit_id ? ` ${l.permit_id}` : ""}${l.issued_date ? ` (${l.issued_date})` : ""}`);
+      } else {
+        parts.push(`Active contractor${l.business_name ? ` ${l.business_name}` : ""}`);
+      }
+      parts.push(cty);
+      if (l.permit_count) parts.push(`${l.permit_count} local permit${Number(l.permit_count) === 1 ? "" : "s"}`);
+      if (l.trade_category) parts.push(`${l.trade_category}/trades`);
+      if (l.estimated_value) parts.push(`$${Math.round(Number(l.estimated_value)).toLocaleString("en-US")} job`);
+      parts.push("GL + Auto cross-sell");
+      return parts.join(" · ");
+    }
+    // Homeowners
+    if (l.trigger_type === "deed_transfer") {
+      parts.push(`Deed transfer${l.deed_transfer_date ? ` ${l.deed_transfer_date}` : ""}`);
+    } else if (l.trigger_type === "new_roof_permit" || l.permit_type === "reroof") {
+      parts.push(`Reroof permit${l.permit_id ? ` ${l.permit_id}` : ""}`);
+      if (l.issued_date) parts.push(`issued ${l.issued_date}`);
+    } else if (l.permit_id) {
+      parts.push(`Permit ${l.permit_id}`);
+      if (l.issued_date) parts.push(`issued ${l.issued_date}`);
+    } else {
+      parts.push(l.trigger_type || "Homeowners lead");
+    }
+    parts.push(cty);
+    if (l.roof_window === "new" || l.trigger_type === "new_roof_permit") parts.push("new roof discount");
+    else if (l.roof_window === "replacement" || l.trigger_type === "roof_aging_risk") parts.push("aging roof risk");
+    if (l.estimated_value) parts.push(`$${Math.round(Number(l.estimated_value)).toLocaleString("en-US")}`);
+    if (l.verified === "match") parts.push("Census-verified");
+    return parts.join(" · ");
+  }
+
+  // ------------------- Agent Queues (replacing BUYER_PACKS) -------------------
+  const AGENT_QUEUES = [
+    {
+      id: "hot_business_auto",
+      label: "Hot Business Auto",
+      file: "mo_hot_business_auto",
+      desc: "FMCSA pending cancels, new USDOTs, and 60–90d renewals in St. Louis, Jefferson, and St. Francois counties.",
+      test: (l, ctx) => l.line === "business_auto"
+        && isTargetMissouriCounty(l)
+        && (["fmcsa_pending_cancel", "fmcsa_new_usdot", "fmcsa_renewal_window"].includes(l.trigger_type)
+            || isXDateUpcoming(l, 90, ctx && ctx.today))
+        && isDialExportSafe(l, ctx),
+    },
+    {
+      id: "hot_homeowners",
+      label: "Hot Homeowners",
+      file: "mo_hot_homeowners",
+      desc: "Recent deed transfers, new builds, and reroof permits — owner_occupied, DNC-clean, and fresh scrub (!dncStale).",
+      test: (l, ctx) => l.line === "homeowners"
+        && isTargetMissouriCounty(l)
+        && ["deed_transfer", "new_roof_permit", "new_build_home", "roof_aging_risk"].includes(l.trigger_type)
+        && l.occupancy === "owner_occupied"
+        && l.phoneStatus === "found" && !!l.phone
+        && (l.dncScrub === "clean" || l.phoneDnc === false)
+        && isConsumerDialSafe(l, ctx),
+    },
+    {
+      id: "hot_commercial",
+      label: "Hot Commercial",
+      file: "mo_hot_commercial",
+      desc: "New MO trade LLCs, commercial buildouts, and active permit-pulling contractors in target counties.",
+      test: (l, ctx) => l.line === "commercial"
+        && isTargetMissouriCounty(l)
+        && ["new_mo_llc_trades", "commercial_buildout", "active_permit_contractor"].includes(l.trigger_type)
+        && isDialExportSafe(l, ctx),
+    },
+    {
+      id: "x_date_upcoming",
+      label: "X-Date Upcoming (60d)",
+      file: "mo_x_date_upcoming_60d",
+      desc: "Any line with an X-Date / policy renewal falling within the next 60 days.",
+      test: (l, ctx) => isXDateUpcoming(l, 60, ctx && ctx.today)
+        && isDialExportSafe(l, ctx),
+    },
+    {
+      id: "multi_line_bundle",
+      label: "Multi-Line Bundle",
+      file: "mo_multi_line_bundle",
+      desc: "Local trade/contractor owners matched across both Commercial/Auto and Homeowners.",
+      test: (l, ctx) => !!(l._bundleMatch || l.bundle_matched)
+        && isDialExportSafe(l, ctx),
+    },
+  ];
+
+  // ------------------- Closer-Facing CSV Export (`AGENT_CSV_COLS`) -------------------
+  const AGENT_CSV_COLS = [
+    "lead_key", "line", "tier", "score", "county",
+    "business_name", "contact_name", "phone", "email", "dnc_status",
+    "address", "city", "state", "zip",
+    "trigger_type", "x_date", "why_this_lead", "disposition",
+  ];
+  function titleCity(c) {
+    return String(c || "").toLowerCase().replace(/\b[a-z]/g, ch => ch.toUpperCase());
+  }
+  function dncStatusOf(l) {
+    if (!l || !l.phone) return "";
+    if (l.disposition === "dnc") return "dnc";
+    if (l.dncScrub === "litigator") return "litigator";
+    if (l.dncScrub === "invalid") return "invalid";
+    if (l.dncScrub === "dnc" || l.phoneDnc === true) return "dnc";
+    if (l.dncScrub === "clean") return l._dncStale || l.dncStale ? "stale" : "clean";
+    if (l.phoneDnc === false) return l._dncStale || l.dncStale ? "stale" : "clean";
+    return "unknown";
+  }
+  function agentExportRow(l, opts) {
+    const matched = String(l.matchedAddress || l.matched_address || "").trim();
+    const addr = (l.verified === "match" && matched) ? matched : String(l.address || "").trim();
+    const st = (l._score != null && l._tier) ? { score: l._score, tier: l._tier } : scoreLead(l, opts);
+    return {
+      lead_key: (opts && opts.leadKey) || l.lead_key || leadKey(l),
+      line: l.line || "homeowners",
+      tier: st.tier,
+      score: st.score,
+      county: l.county || classifyMissouriCounty(l),
+      business_name: l.business_name || "",
+      contact_name: l.contact_name || l.ownerName || "",
+      phone: l.phone || "",
+      email: l.email || "",
+      dnc_status: dncStatusOf(l),
+      address: addr,
+      city: titleCity(l.city),
+      state: String(l.state || "MO").toUpperCase(),
+      zip: String(l.zip || "").trim(),
+      trigger_type: l.trigger_type || "",
+      x_date: computeXDate(l),
+      why_this_lead: l._evidence || (opts && opts.evidence) || evidenceLine(l, opts),
+      disposition: l.disposition || "new",
+    };
+  }
+
+  // ------------------- Networking, Permit Fetchers & Aggregators -------------------
+  const normToken = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const inIframe = (() => { try { return window.self !== window.top; } catch { return true; } })();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const backoff = attempt => 400 * Math.pow(2, attempt) + Math.random() * 200;
+
+  let APP_TOKEN = "";
+  function setAppToken(t) { APP_TOKEN = (t || "").trim(); }
+
+  async function fetchJSON(url, params, headers, body) {
+    const u = new URL(url);
+    for (const [k, v] of Object.entries(params || {})) u.searchParams.set(k, v);
+    let lastErr;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let resp;
+      try {
+        resp = await fetch(u.toString(), {
+          method: body ? "POST" : "GET",
+          headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(headers || {}) },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+      } catch (e) { lastErr = e; await sleep(backoff(attempt)); continue; }
+      if (resp.status === 429 || resp.status === 503) {
+        lastErr = new Error(`rate limited (${resp.status})`);
+        await sleep(backoff(attempt));
+        continue;
+      }
+      const ct = resp.headers.get("content-type") || "";
+      if (!ct.includes("json")) {
+        const text = await resp.text();
+        throw new Error(`non-JSON response (${resp.status}): ${text.slice(0, 120).replace(/\s+/g, " ")}`);
+      }
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.message || data.detail || (data.error && JSON.stringify(data.error)) || resp.statusText);
+      return data;
+    }
+    if (lastErr && /failed to fetch|networkerror|load failed/i.test(lastErr.message) && inIframe)
+      throw new Error("blocked in sandboxed preview — open index.html directly in your browser");
+    throw lastErr || new Error("request failed after retries");
+  }
+
+  const keywordFieldsOf = cfg => cfg.keyword_fields || cfg.solar_fields || [];
+  const keywordClause = fields =>
+    "(" + fields.flatMap(f => V().like.map(p => `upper(${f}) like '${p}'`)).join(" OR ") + ")";
+
+  async function fetchSocrata(cfg, since, maxRows, until) {
+    since = safeDate(since); until = safeDate(until);
+    const baseClauses = [];
+    if (since) baseClauses.push(`${cfg.date_field} >= '${since}T00:00:00'`);
+    if (until) baseClauses.push(`${cfg.date_field} < '${nextDay(until)}T00:00:00'`);
+    baseClauses.push(`${cfg.date_field} IS NOT NULL`);
+    const headers = APP_TOKEN ? { "X-App-Token": APP_TOKEN } : undefined;
+    async function run(keywordSql) {
+      const clauses = keywordSql ? [keywordSql, ...baseClauses] : [...baseClauses];
+      const rows = []; let offset = 0;
+      while (rows.length < maxRows) {
+        const batch = await fetchJSON(cfg.url, {
+          "$where": clauses.join(" AND "), "$order": `${cfg.date_field} DESC`,
+          "$limit": Math.min(PAGE_SIZE, maxRows - rows.length), "$offset": offset,
+        }, headers);
+        if (!Array.isArray(batch)) throw new Error(batch.message || "unexpected response");
+        rows.push(...batch);
+        if (batch.length < PAGE_SIZE) break;
+        offset += batch.length;
+      }
+      return rows;
+    }
+    const kf = keywordFieldsOf(cfg);
+    if (!kf.length) return run(null);
+    try { return await run(keywordClause(kf)); }
+    catch (e) {
+      if (!/\(403\)/.test(e.message || "")) throw e;
+      await sleep(2000);
+      return run("(" + kf.map(f => `upper(${f}) like '${V().fallback}'`).join(" OR ") + ")");
+    }
+  }
+
+  async function fetchArcgis(cfg, since, maxRows, until) {
+    since = safeDate(since); until = safeDate(until);
+    const baseClauses = [];
+    if (since) baseClauses.push(`${cfg.date_field} >= DATE '${since}'`);
+    if (until) baseClauses.push(`${cfg.date_field} < DATE '${nextDay(until)}'`);
+    baseClauses.push(`${cfg.date_field} IS NOT NULL`);
+    async function run(keywordSql) {
+      const clauses = keywordSql ? [keywordSql, ...baseClauses] : [...baseClauses];
+      const rows = []; let offset = 0, order = `${cfg.date_field} DESC`;
+      while (rows.length < maxRows) {
+        const params = {
+          where: clauses.join(" AND "), outFields: "*", f: "json",
+          resultOffset: offset, resultRecordCount: Math.min(PAGE_SIZE, maxRows - rows.length),
+        };
+        if (order) params.orderByFields = order;
+        const data = await fetchJSON(cfg.url, params);
+        if (data.error && order) { order = null; continue; }
+        if (data.error) throw new Error(JSON.stringify(data.error));
+        const batch = (data.features || []).map(f => f.attributes);
+        rows.push(...batch);
+        if (!batch.length || (!data.exceededTransferLimit && batch.length < PAGE_SIZE)) break;
+        offset += batch.length;
+      }
+      return rows;
+    }
+    const kf = keywordFieldsOf(cfg);
+    if (!kf.length) return run(null);
+    try { return await run("(" + kf.flatMap(f => V().like.map(p => `UPPER(${f}) LIKE '${p}'`)).join(" OR ") + ")"); }
+    catch (e) {
+      if (!/\(403\)/.test(e.message || "")) throw e;
+      await sleep(2000);
+      return run("(" + kf.map(f => `UPPER(${f}) LIKE '${V().fallback}'`).join(" OR ") + ")");
+    }
+  }
+  const FETCHERS = { socrata: fetchSocrata, arcgis: fetchArcgis };
+
+  function isFalsePositive(cfg, raw) {
+    const kf = keywordFieldsOf(cfg);
+    if (!kf.length) return false;
+    let text = kf.map(f => String(raw[f] || "")).join(" ").toUpperCase();
+    for (const bad of V().exclude) text = text.split(bad).join(" ");
+    return !V().re.test(text);
+  }
+
+  async function pullSource(name, cfg, since, maxRows, until) {
+    let raw = null, lastErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try { raw = await FETCHERS[cfg.kind](cfg, since, maxRows, until); break; }
+      catch (e) { lastErr = e; }
+    }
+    if (raw === null) throw lastErr;
+    return raw.filter(r => !isFalsePositive(cfg, r))
+      .map(r => normalize(cfg, name, r))
+      .filter(l => l.address);
+  }
+
+  // ------------------- PermitStack & Shovels (Missouri configured) -------------------
+  const PERMITSTACK_URL = "https://api.permit-stack.com/v1/permits/search";
+  const PERMITSTACK_PAGE_SIZE = 50;
+  function permitStackCityAlias(city) {
+    const raw = String(city || "").trim();
+    if (!raw) return "";
+    const n = normCityName(raw);
+    if (n === "ST LOUIS") return "St Louis";
+    if (n === "ST ANN") return "St Ann";
+    if (n === "ST JOHN") return "St John";
+    if (n === "DE SOTO" || n === "DESOTO") return "De Soto";
+    return raw;
+  }
+  function permitStackDateParams(since, until) {
+    const q = {};
+    const s = safeDate(since), u = safeDate(until);
+    if (s) q.date_after = s;
+    if (u) q.date_before = u;
+    return q;
+  }
+  function permitStackHistoricalError(msg) {
+    return /histor(ical|y)|upgrade|paid (plan|tier)|30 days|date range.{0,20}plan|feature.?lock|not (available|included) on (the )?free/i.test(String(msg || ""));
+  }
+  function permitStackMatchesCategory(raw, cat) {
+    if (!cat) return true;
+    const want = String(cat).toUpperCase();
+    const c = String((raw && raw.category) || "").toUpperCase();
+    if (!c) return true;
+    if (c.includes(want) || want.includes(c)) return true;
+    const tags = (raw && Array.isArray(raw.tags)) ? raw.tags : [];
+    return tags.some(t => String(t).toUpperCase().includes(want));
+  }
+  function permitStackResultRows(data) {
+    if (!data || typeof data !== "object") return [];
+    return Array.isArray(data.results) ? data.results
+      : Array.isArray(data.items) ? data.items
+      : Array.isArray(data.permits) ? data.permits : [];
+  }
+  function normalizePermitStack(raw, today) {
+    const latRaw = pick(raw, ["latitude", "lat"]), lonRaw = pick(raw, ["longitude", "lon", "lng"]);
+    const lat = latRaw === "" ? NaN : Number(latRaw), lon = lonRaw === "" ? NaN : Number(lonRaw);
+    const issued = fmtDate(pick(raw, ["date_issued", "date_filed"]));
+    const city = String(pick(raw, ["address_city", "city"]) || "");
+    const state = String(pick(raw, ["address_state", "state"]) || "MO").toUpperCase();
+    const zip = String(pick(raw, ["address_zip", "zip_code", "zip"]) || "").slice(0, 5);
+    const lead = {
+      source: "permitstack",
+      permit_id: String(pick(raw, ["permit_number", "id"])),
+      issued_date: issued,
+      address: String(pick(raw, ["address_street", "address"])).trim(),
+      city, state, zip,
+      county: classifyMissouriCounty({ county: pick(raw, ["county", "jurisdiction_name"]), city, zip }),
+      lat: Number.isFinite(lat) ? lat : null, lon: Number.isFinite(lon) ? lon : null,
+      description: String(pick(raw, ["description_raw", "description"])),
+      contractor: contractorFromPermit(raw),
+      estimated_value: pick(raw, ["estimated_value", "value"]) || null,
+      permitStatus: String(pick(raw, ["status", "permit_status", "record_status"]) || ""),
+      disposition: "new",
+    };
+    const classField = ["property_type", "occupancy_type", "property_class", "class"].find(k => raw[k]);
+    lead.residential = classifyByFields(raw, lead, classField, null);
+    lead.intent = classifyIntent(lead.description);
+    lead.vertical = ACTIVE_ID;
+    lead.permit_type = lead.intent === "reroof" || lead.intent === "new-roof" ? "reroof"
+      : (lead.intent === "new-build" || lead.intent === "co") ? "new_build" : "remodel";
+    lead.line = (lead.residential === "commercial" || ACTIVE_ID === "commercial_build") ? "commercial" : "homeowners";
+    if (lead.line === "commercial") {
+      lead.business_name = lead.contractor || String(pick(raw, ["owner_name", "business_name"]) || "");
+      lead.trade_category = classifyTradeCategory(lead.description + " " + lead.business_name) || "commercial";
+    } else {
+      lead.business_name = null;
+    }
+    lead.occupancy = classifyOccupancy({ propertyAddress: lead.address, residential: lead.residential });
+    lead.trigger_type = triggerFromPermit(lead, today);
+    lead.trigger_date = issued;
+    lead.x_date = computeXDate(lead);
+    const rp = lead.line === "homeowners" && (lead.permit_type === "reroof" || lead.permit_type === "new_build")
+      ? roofProfile({ [lead.permit_type === "reroof" ? "reroof" : "new-build"]: issued }, issued, today) : null;
+    if (rp) { lead.roof_age_yrs = rp.roofAgeYrs; lead.roof_window = rp.roofWindow; }
+    lead.skipTraceNeeded = true;
+    lead.lead_key = leadKey(lead);
+    return lead;
+  }
+  async function pullPermitStack(apiKey, filters, since, maxRows, until) {
+    if (!apiKey) throw new Error("missing API key");
+    const query = { category: V().psCategory, record_kind: "permit", state: (filters && filters.state) || "MO" };
+    if (filters && filters.city) query.city = permitStackCityAlias(filters.city);
+    if (filters && filters.zip) query.zip_code = filters.zip;
+    if (filters && filters.minValue) query.min_value = filters.minValue;
+    Object.assign(query, permitStackDateParams(since, until));
+    const headers = { "X-API-Key": apiKey };
+    async function fetchPages(q) {
+      const rows = []; let page = 1, lastFirstId = null;
+      while (rows.length < maxRows) {
+        const data = await fetchJSON(PERMITSTACK_URL, { ...q, page, per_page: Math.min(PERMITSTACK_PAGE_SIZE, maxRows - rows.length) }, headers);
+        const batch = permitStackResultRows(data);
+        if (!batch.length) break;
+        const firstId = batch[0].permit_number || batch[0].id || JSON.stringify(batch[0]).slice(0, 40);
+        if (firstId && firstId === lastFirstId) break;
+        lastFirstId = firstId;
+        rows.push(...batch);
+        if (batch.length < PERMITSTACK_PAGE_SIZE) break;
+        page++;
+      }
+      return rows;
+    }
+    let raw = null, lastErr = null, historicalFallback = false;
+    try { raw = await fetchPages(query); }
+    catch (e) { lastErr = e; }
+    if (raw === null && lastErr && permitStackHistoricalError(lastErr.message) && (query.date_after || query.date_before)) {
+      delete query.date_after; delete query.date_before;
+      historicalFallback = true;
+      raw = await fetchPages(query);
+    }
+    if (raw === null) throw lastErr;
+    const cat = V().psCategory;
+    const kept = raw.filter(r => permitStackMatchesCategory(r, cat));
+    const leads = kept.map(r => normalizePermitStack(r)).filter(l => l.address);
+    return { leads, rawCount: raw.length, historicalFallback };
+  }
+
+  const SHOVELS_PAGE = 100;
+  function normalizeShovels(raw, today) {
+    const a = raw.address || {};
+    const streetNo = pick(a, ["street_no", "street_number", "number", "house_number"]);
+    const streetName = pick(a, ["street_full", "full_street", "street_name", "street", "address"]);
+    const suffix = pick(a, ["street_suffix", "suffix"]);
+    const nameHasNo = /^\d+[A-Z]?[\s-]/.test(String(streetName || "").trim());
+    const street = [(!nameHasNo && streetNo) || null, streetName, suffix].filter(Boolean).join(" ").trim();
+    const issued = fmtDate(pick(raw, ["issue_date", "issued_date", "start_date", "file_date"]));
+    const city = String(pick(a, ["city"]) || "");
+    const state = String(pick(a, ["state"]) || "MO").toUpperCase();
+    const zip = String(pick(a, ["zip", "zipcode", "zip_code"]) || "").slice(0, 5);
+    const lead = {
+      source: "shovels",
+      permit_id: String(pick(raw, ["permit_number", "number", "permit_id", "id"]) || ""),
+      issued_date: issued,
+      address: street, city, state, zip,
+      county: classifyMissouriCounty({ county: pick(a, ["county"]), city, zip }),
+      description: String(pick(raw, ["description", "work_description", "title"]) || ""),
+      contractor: contractorFromPermit(raw),
+      estimated_value: pick(raw, ["job_value", "valuation", "value", "estimated_value"]) || null,
+      permitStatus: String(pick(raw, ["status", "permit_status", "record_status"]) || ""),
+      disposition: "new",
+    };
+    if (lead.address && !/^\d/.test(lead.address)) lead.addrIncomplete = true;
+    const classField = ["property_type", "building_type"].find(k => raw[k]);
+    lead.residential = classifyByFields(raw, lead, classField || null, classField ? ["residential", "single family", "sfr"] : null);
+    lead.intent = classifyIntent(lead.description);
+    lead.vertical = ACTIVE_ID;
+    lead.permit_type = lead.intent === "reroof" || lead.intent === "new-roof" ? "reroof"
+      : (lead.intent === "new-build" || lead.intent === "co") ? "new_build" : "remodel";
+    lead.line = (lead.residential === "commercial" || ACTIVE_ID === "commercial_build") ? "commercial" : "homeowners";
+    if (lead.line === "commercial") {
+      lead.business_name = lead.contractor || "";
+      lead.trade_category = classifyTradeCategory(lead.description + " " + lead.business_name) || "commercial";
+    } else {
+      lead.business_name = null;
+    }
+    lead.occupancy = classifyOccupancy({ propertyAddress: lead.address, residential: lead.residential });
+    lead.trigger_type = triggerFromPermit(lead, today);
+    lead.trigger_date = issued;
+    lead.x_date = computeXDate(lead);
+    lead.skipTraceNeeded = true;
+    lead.lead_key = leadKey(lead);
+    return lead;
+  }
+  async function pullShovels(requestJson, opts) {
+    const { geoId, tag, since, until, maxRows } = opts;
+    if (!geoId) throw new Error("set a zip or state (e.g. MO) in the Shovels box first");
+    const from = safeDate(since) || new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+    const to = safeDate(until) || new Date().toISOString().slice(0, 10);
+    const rows = []; let cursor = null;
+    while (rows.length < maxRows) {
+      const params = { path: "/v2/permits/search", geo_id: geoId, permit_from: from, permit_to: to,
+        permit_tags: tag, size: Math.min(SHOVELS_PAGE, maxRows - rows.length) };
+      if (cursor) params.cursor = cursor;
+      const data = await requestJson(params);
+      const batch = Array.isArray(data.items) ? data.items : [];
+      rows.push(...batch);
+      cursor = data.next_cursor || null;
+      if (!cursor || !batch.length) break;
+    }
+    return { leads: rows.map(r => normalizeShovels(r)).filter(l => l.address), rawCount: rows.length };
+  }
+
+  // ------------------- Discovery (Socrata + ArcGIS Hub) -------------------
+  const ROLE_PATTERNS = {
+    date: ["issue_date","issued_date","issueddate","dateissued","date_issued","issuedate","issued","issue","permit_date","date"],
+    id: ["permit_number","permit_no","permitnum","permit_num","permit_id","permitid","record_id","permit"],
+    status: ["permit_status","status_current","status","record_status"],
+    desc: ["work_description","work_desc","description","scope","permit_type","permittype","subtype","type"],
+    address: ["site_addr","property_address","permit_address","original_address1","primary_address","address","location"],
+    contractor: ["contractor_name","contractor_company_name","contractor","applicant_business_name","business"],
+    owner_f: ["owner_name","property_owner_name","owner"],
+    city_f: ["city","municipality"], state_f: ["state"], zip_f: ["zip_code","zipcode","zip"],
+    lat_f: ["latitude","lat"], lon_f: ["longitude","lon","lng"],
+    value_f: ["estimated_value","est_cost","valuation","reported_cost","job_value","estimated_cost"],
+    class_f: ["permit_class","permit_sub_type","property_type","class"],
+  };
+  const ROLE_EXCLUDE = {
+    address: ["contractor","applicant","business","company","owner","mail"],
+    city_f: ["contractor","applicant","business","company","owner","mail"],
+    state_f: ["contractor","applicant","business","company","owner","mail"],
+    desc: ["street","city","state","zip","unit","contractor"],
+    owner_f: ["contractor","applicant","mail","address","phone"],
+  };
+  const eligible = (name, role) => !(ROLE_EXCLUDE[role] || []).some(t => normToken(name).includes(t));
+  function pickField(names, role, allowed) {
+    const pool = names.filter(n => (!allowed || allowed.includes(n)) && eligible(n, role));
+    for (const exact of [true, false])
+      for (const pat of ROLE_PATTERNS[role]) {
+        const p = normToken(pat);
+        for (const n of pool) {
+          const nn = normToken(n);
+          if (exact ? nn === p : nn.includes(p)) return n;
+        }
+      }
+    return null;
+  }
+  function pickDescFields(names, allowed) {
+    const out = [];
+    for (const pat of ROLE_PATTERNS.desc) {
+      for (const n of names)
+        if (normToken(n).includes(normToken(pat)) && allowed.includes(n) && !out.includes(n) && eligible(n, "desc")) out.push(n);
+      if (out.length >= 3) break;
+    }
+    return out.slice(0, 3);
+  }
+  function buildMapping(kind, url, names, dateNames, textNames, datasetName, city, state) {
+    const dateField = pickField(names, "date", dateNames.length ? dateNames : null);
+    const addr = pickField(names, "address", textNames.length ? textNames : null);
+    if (!dateField || !addr) return null;
+    const textPool = textNames.length ? textNames : names;
+    const descFields = pickDescFields(names, textPool);
+    if (!descFields.length) return null;
+    const classField = pickField(names, "class_f");
+    return {
+      kind, url, dataset: datasetName,
+      keyword_fields: descFields, address_fields: [addr], date_field: dateField,
+      id_field: pickField(names, "id"), status_field: pickField(names, "status", textPool),
+      desc_field: descFields[0] || null, contractor_field: pickField(names, "contractor", textPool),
+      city_field: pickField(names, "city_f", textPool), state_field: pickField(names, "state_f", textPool),
+      zip_field: pickField(names, "zip_f"), lat_field: pickField(names, "lat_f"), lon_field: pickField(names, "lon_f"),
+      owner_field: pickField(names, "owner_f", textPool), value_field: pickField(names, "value_f"),
+      class_field: classField, residential_values: classField ? DEFAULT_RESIDENTIAL_VALUES : null,
+      city: pickField(names, "city_f") ? null : city,
+      state: pickField(names, "state_f") ? null : (state || "MO"),
+    };
+  }
+  async function discoverSocrata(city, state, token) {
+    const out = [], seenIds = new Set();
+    const cityn = token || normToken(city);
+    for (const q of [`${city} building permits`, `${city} permits`]) {
+      let data;
+      try { data = await fetchJSON("https://api.us.socrata.com/api/catalog/v1", { q, only: "datasets", limit: 30 }); }
+      catch { continue; }
+      for (const r of data.results || []) {
+        const res = r.resource || {}, id = res.id, domain = (r.metadata || {}).domain || "", name = res.name || "";
+        if (!id || seenIds.has(id) || domain.includes("demo.socrata")) continue;
+        if (!normToken(domain + name).includes(cityn) || !name.toLowerCase().includes("permit")) continue;
+        seenIds.add(id);
+        const cols = res.columns_field_name || [], types = res.columns_datatype || [];
+        const byType = Object.fromEntries(cols.map((c, i) => [c, types[i] || ""]));
+        const cfg = buildMapping("socrata", `https://${domain}/resource/${id}.json`, cols,
+          cols.filter(c => /date|timestamp/i.test(byType[c])), cols.filter(c => byType[c] === "Text"), name, city, state);
+        if (cfg) out.push(cfg);
+      }
+    }
+    return out;
+  }
+  async function discoverArcgis(city, state, token) {
+    const out = [], seen = new Set();
+    const cityn = token || normToken(city);
+    for (const q of [`building permits ${city} MO`, `permits ${city}`]) {
+      let data;
+      try { data = await fetchJSON("https://hub.arcgis.com/api/v3/datasets", { q, "page[size]": 20, "fields[datasets]": "name,url,source" }); }
+      catch { continue; }
+      for (const r of data.data || []) {
+        const a = r.attributes || {}, name = a.name || "", url = a.url || "", src = String(a.source || "");
+        if (!url || !url.includes("/rest/services") || seen.has(url)) continue;
+        if (!normToken(src + name + url).includes(cityn) || !name.toLowerCase().includes("permit")) continue;
+        seen.add(url);
+        const layerUrl = /\/\d+$/.test(url) ? url : url.replace(/\/$/, "") + "/0";
+        let meta;
+        try { meta = await fetchJSON(layerUrl, { f: "json" }); } catch { continue; }
+        const fields = meta.fields || [];
+        const cfg = buildMapping("arcgis", layerUrl + "/query", fields.map(f => f.name),
+          fields.filter(f => f.type === "esriFieldTypeDate").map(f => f.name),
+          fields.filter(f => f.type === "esriFieldTypeString").map(f => f.name), name, city, state);
+        if (cfg) out.push(cfg);
+      }
+    }
+    return out;
+  }
+  async function resolveMarket(input) {
+    input = input.trim().replace(/\s+/g, " ");
+    if (/^\d{5}$/.test(input)) {
+      const data = await fetchJSON(`https://api.zippopotam.us/us/${input}`);
+      const p = data.places[0];
+      return { city: p["place name"], state: p["state abbreviation"], county: classifyMissouriCounty({ zip: input }) };
+    }
+    const cm = input.match(/^(.+?)\s+county\b[\s,]*([A-Za-z]{2})?$/i);
+    if (cm) return { city: null, state: (cm[2] || "MO").toUpperCase(), county: cm[1].trim() };
+    if (input.includes(",")) {
+      const [city, state] = input.split(",", 2).map(s => s.trim());
+      return { city, state: (state || "MO").toUpperCase(), county: classifyMissouriCounty({ city }) };
+    }
+    return { city: input, state: "MO", county: classifyMissouriCounty({ city: input }) };
+  }
+  async function addMarket(input, log) {
+    const { city, state, county } = await resolveMarket(input);
+    const st = state ? "_" + state.toLowerCase() : "_mo";
+    const targets = [];
+    if (city) targets.push({ place: city, token: normToken(city), slug: normToken(city) + st, label: `${city}, ${state || "MO"}` });
+    if (county && county !== "Other MO") targets.push({ place: `${county} County`, token: normToken(county), slug: normToken(county) + "county" + st, label: `${county} County, ${state || "MO"}` });
+    if (!targets.length) { log("failed", "Couldn't parse that location."); return null; }
+    const candidates = [], seenUrls = new Set();
+    for (const t of targets) {
+      log("search", `Searching open-data catalogs for ${t.label}`);
+      let found = [];
+      try { found = [...await discoverSocrata(t.place, state, t.token), ...await discoverArcgis(t.place, state, t.token)]; } catch {}
+      for (const cfg of found) {
+        if (seenUrls.has(cfg.url)) continue;
+        seenUrls.add(cfg.url); cfg._target = t; candidates.push(cfg);
+      }
+      if (!found.length) log("skip", `Nothing published for ${t.label} on Socrata or ArcGIS Hub`);
+    }
+    for (const cfg of candidates.slice(0, 8)) {
+      const t = cfg._target;
+      log("candidate", `${cfg.dataset} (${cfg.kind}, ${t.label})`);
+      try {
+        const raw = await FETCHERS[cfg.kind](cfg, null, 25);
+        const sample = raw.filter(r => !isFalsePositive(cfg, r)).map(r => normalize(cfg, t.slug, r)).filter(l => l.address && l.issued_date);
+        if (sample.length) {
+          delete cfg._target;
+          const newest = sample.map(l => l.issued_date).sort().at(-1);
+          log("verified", `${sample.length} matching permits in probe. Newest: ${newest}`);
+          log("saved", `Added as market "${t.slug}"`);
+          return { slug: t.slug, cfg, newest };
+        }
+      } catch {}
+      log("skip", "No matching permits with this mapping");
+    }
+    log("failed", "No live open permit portal found — use PermitStack/Shovels or county deed CSV import.");
+    return null;
+  }
+
+  async function pool(items, limit, worker) {
+    let i = 0;
+    const n = Math.max(1, Math.min(limit, items.length));
+    await Promise.all(Array.from({ length: n }, async () => {
+      while (i < items.length) { const idx = i++; await worker(items[idx]); }
+    }));
+  }
+
+  // ------------------- Enrichment: Census, Tracerfy, Apify, RealValidito -------------------
+  let jsonpSeq = 0;
+  function censusJsonp(params) {
+    return new Promise((resolve, reject) => {
+      const cb = "__censusCb" + (++jsonpSeq) + "_" + Date.now().toString(36);
+      const qs = new URLSearchParams({ ...params, format: "jsonp", callback: cb });
+      const s = document.createElement("script");
+      const timer = setTimeout(() => { cleanup(); reject(new Error("census timeout")); }, 15000);
+      function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
+      window[cb] = data => { cleanup(); resolve(data); };
+      s.onerror = () => { cleanup(); reject(new Error("census unreachable")); };
+      s.src = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?" + qs;
+      document.head.appendChild(s);
+    });
+  }
+  async function censusVerify(lead) {
+    const oneline = [lead.address, lead.city, [lead.state || "MO", lead.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const params = { address: oneline, benchmark: "Public_AR_Current" };
+    const data = (typeof document === "undefined")
+      ? await fetchJSON("https://geocoding.geo.census.gov/geocoder/locations/onelineaddress", { ...params, format: "json" })
+      : await censusJsonp(params);
+    const m = ((data.result || {}).addressMatches || [])[0];
+    if (!m) return { verified: "no-match" };
+    return {
+      verified: "match", matched_address: m.matchedAddress || null,
+      zip: (m.addressComponents || {}).zip || null,
+      lat: m.coordinates ? m.coordinates.y : null, lon: m.coordinates ? m.coordinates.x : null,
+    };
+  }
+
+  const TRACERFY_URL = "https://tracerfy.com/v1/api/trace/lookup/";
+  async function tracerfyLookup(apiKey, lead) {
+    const data = await fetchJSON(TRACERFY_URL, null, { Authorization: `Bearer ${apiKey}` }, {
+      address: lead.address, city: lead.city || undefined, state: lead.state || "MO", zip: lead.zip || undefined,
+    });
+    const persons = Array.isArray(data.persons) ? data.persons : [];
+    if (!data.hit || !persons.length) return { status: "no-match" };
+    const owner = persons.find(p => p.property_owner) || persons[0];
+    const ownerName = [owner.first_name, owner.last_name].filter(Boolean).join(" ").trim();
+    const phones = (Array.isArray(owner.phones) ? owner.phones.slice() : []).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
+    if (!phones.length) return { status: "no-phone", ownerName: ownerName || null };
+    const best = phones.find(p => !p.dnc) || phones[0];
+    return { status: "found", ownerName: ownerName || null, phone: String(best.number || ""), phoneType: best.type || null, phoneDnc: !!best.dnc };
+  }
+
+  const APIFY_DEFAULT_ACTOR = "khadinakbar~skip-trace-property-owner";
+  const apifyAddrKey = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const pickFirst = (obj, keys) => {
+    for (const k of keys) {
+      const v = obj[k];
+      if (v == null || v === "") continue;
+      if (Array.isArray(v)) { if (v.length) return v[0]; continue; }
+      return v;
+    }
+    return null;
+  };
+  function parseApifyItem(item) {
+    let echoRaw = pickFirst(item, ["Input Given","input_given","input_address","inputAddress","property_address","address"]);
+    const q = item.query;
+    if (!echoRaw && q) {
+      if (typeof q === "string") echoRaw = q;
+      else if (typeof q === "object") echoRaw = pickFirst(q, ["street_citystatezip","address","input","query"]) || null;
+    }
+    let phoneVal = pickFirst(item, ["phone","phone_number","phoneNumber","mostLikelyPhone","best_phone","primary_phone","phone1","phones"]);
+    let phoneType = pickFirst(item, ["phone_type","phoneType","line_type"]);
+    if (phoneVal && typeof phoneVal === "object") { phoneType = phoneVal.type || phoneVal.phone_type || phoneType; phoneVal = phoneVal.number || phoneVal.phone || null; }
+    if (!phoneVal) for (let n = 1; n <= 5; n++) if (item["Phone-" + n]) { phoneVal = item["Phone-" + n]; phoneType = item["Phone-" + n + " Type"] || phoneType; break; }
+    let emailVal = pickFirst(item, ["email","best_email","primary_email","email1","emails"]);
+    if (emailVal && typeof emailVal === "object") emailVal = emailVal.email || emailVal.address || null;
+    if (!emailVal) for (let n = 1; n <= 5; n++) if (item["Email-" + n]) { emailVal = item["Email-" + n]; break; }
+    let owner = pickFirst(item, ["owner_name","ownerName","owner","full_name","name"]);
+    if (!owner) owner = [item.first_name || item["First Name"], item.last_name || item["Last Name"]].filter(Boolean).join(" ") || null;
+    if (/person not found|could not find any records/i.test(String(owner || ""))) owner = null;
+    const status = String(pickFirst(item, ["lookup_status","status","result"]) || "").toLowerCase();
+    const failed = /not[_ ]?found|no[_ ]?match|fail|empty/.test(status) || !!item.error || item.success === false;
+    return { echo: typeof echoRaw === "string" ? echoRaw : null, ownerName: owner ? String(owner).trim() : null,
+      phone: phoneVal ? String(phoneVal) : null, phoneType: phoneType ? String(phoneType) : null,
+      email: emailVal ? String(emailVal) : null, found: !failed && !!(phoneVal || emailVal || owner) };
+  }
+  const APIFY_SCHEMAS = {
+    addresses: { key: "addresses", body: addrs => ({ addresses: addrs, includePhone: true, includeEmail: true }) },
+    street_citystatezip: { key: "street_citystatezip", body: addrs => ({ street_citystatezip: addrs.map(a => String(a).replace(/^([^,]+),\s*/, "$1; ")), max_results: 1 }) },
+  };
+  async function apifySkipTrace(token, actorId, addresses, onStatus, fmtHint) {
+    if (!token) throw new Error("missing Apify token");
+    const id = (actorId || APIFY_DEFAULT_ACTOR).trim().replace("/", "~");
+    const note = m => { if (onStatus) onStatus(m); };
+    const schemaName = fmtHint && APIFY_SCHEMAS[fmtHint] ? fmtHint : "addresses";
+    const schema = APIFY_SCHEMAS[schemaName];
+    note(`starting actor (${schema.key})…`);
+    const startRes = await fetch(`https://api.apify.com/v2/acts/${encodeURIComponent(id)}/runs?token=${encodeURIComponent(token)}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(schema.body(addresses)),
+    });
+    const startData = await startRes.json();
+    if (!startRes.ok || !startData.data) throw new Error((startData.error && startData.error.message) || `Apify start failed (${startRes.status})`);
+    const runId = startData.data.id, datasetId = startData.data.defaultDatasetId;
+    let status = startData.data.status;
+    while (status === "READY" || status === "RUNNING") {
+      note(`actor ${status.toLowerCase()}…`);
+      await sleep(5000);
+      const st = await fetch(`https://api.apify.com/v2/actor-runs/${runId}?token=${encodeURIComponent(token)}`);
+      status = ((await st.json()).data || {}).status || "FAILED";
+    }
+    if (status !== "SUCCEEDED") throw new Error(`Apify run ended ${status}`);
+    const itemsRes = await fetch(`https://api.apify.com/v2/datasets/${datasetId}/items?token=${encodeURIComponent(token)}&clean=true&format=json`);
+    const items = await itemsRes.json();
+    const parsed = (Array.isArray(items) ? items : []).map(parseApifyItem);
+    const byKey = new Map();
+    for (const p of parsed) if (p.echo) byKey.set(apifyAddrKey(p.echo), p);
+    const hits = addresses.map((a, i) => byKey.get(apifyAddrKey(a)) || (parsed.length === addresses.length && !parsed[i].echo ? parsed[i] : null));
+    hits.schema = schemaName;
+    hits.rawCount = parsed.length;
+    return hits;
+  }
+
+  async function rvDncScrub(apiKey, apiSecret, phones) {
+    if (!apiKey || !apiSecret) throw new Error("missing RealValidito key/secret");
+    const numbers = [...new Set(phones.map(tenDigits).filter(Boolean))];
+    const out = new Map();
+    for (let i = 0; i < numbers.length; i += 1000) {
+      const res = await fetch("https://app.realvalidito.com/dnclookup/validate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ api_key: apiKey, api_secret: apiSecret, numbers: numbers.slice(i, i + 1000) }),
+      });
+      const data = await res.json();
+      if (data.status !== "success") throw new Error((data.error && data.error.message) || "RealValidito error");
+      const d = data.data || {};
+      for (const [field, tag] of [["cleaned_number","clean"],["federal_dnc","dnc"],["tcpa_litigator","litigator"],["invalid","invalid"]])
+        for (const n of d[field] || []) { const t = tenDigits(n); if (t) out.set(t, tag); }
+    }
+    return out;
+  }
+
+  function outcomeClass(v) {
+    v = String(v || "").toLowerCase().trim();
+    if (v === "positive" || v === "negative" || v === "neutral" || v === "pending") return v;
+    if (/bound|quoted|x_date_logged|won|converted|accepted|good|renew/.test(v)) return "positive";
+    if (/dnc|bad_number|bad|litigator|not_interested|wrong|invalid|opt.?out/.test(v)) return "negative";
+    if (/new|pending|follow/.test(v)) return "pending";
+    return v ? "neutral" : "pending";
+  }
+
+  return {
+    TARGET_COUNTIES, VALID_LINES, VALID_DISPOSITIONS, BUILTIN_SOURCES, VERTICALS,
+    classifyMissouriCounty, isTargetMissouriCounty, normCityName, normAddr, normEntity, leadKey,
+    classifyOwnerType, classifyOccupancy, isBuilderName, occupantFresh, roofProfile,
+    classifyTradeCategory, isHighNeedTrade, contractorFromPermit, keepBetterContractor,
+    extractContractorsFromPermits, tagBundleMatches,
+    fmtDate, safeDate, addMonthsIso, daysBetween, daysUntil, ageDaysFrom, computeXDate, isXDateUpcoming,
+    normalize, normalizeFmcsaRow, normalizeDeedRow, normalizeMoSosRow,
+    scoreLead, isConsumerDialSafe, isDialExportSafe, evidenceLine,
+    AGENT_QUEUES, AGENT_CSV_COLS, agentExportRow, dncStatusOf,
+    setVertical, setAppToken, pullSource, addMarket, resolveMarket, pool,
+    pullPermitStack, normalizePermitStack, permitStackDateParams, permitStackHistoricalError,
+    permitStackMatchesCategory, permitStackCityAlias,
+    pullShovels, normalizeShovels,
+    censusVerify, tracerfyLookup, apifySkipTrace, rvDncScrub, tenDigits, APIFY_DEFAULT_ACTOR,
+    outcomeClass,
+  };
+})();
+if (typeof module !== "undefined") module.exports = ENGINE;
+</script>
+
+<!-- ==================== UI ==================== -->
+<script id="ui">
+(() => {
+  const $ = id => document.getElementById(id);
+  const inIframe = (() => { try { return window.self !== window.top; } catch { return true; } })();
+  const STORE_CFG = "mo-insurance-desk:config";
+  const STORE_LEADS = "mo-insurance-desk:leads";
+  const STORE_META = "mo-insurance-desk:meta";
+  const STORE_SYNC = "mo-insurance-desk:sync";
+  const CLOUD_STRIP_KEYS = ["permitStackKey", "tracerfyKey", "apifyToken", "rvKey", "rvSecret", "appToken", "shovelsKey"];
+
+  const storageBackend = (() => {
+    if (typeof window === "undefined") return null;
+    if (window.indexedDB) return "idb";
+    try {
+      const k = "__storage_test__";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      return "local";
+    } catch { return null; }
+  })();
+  const hasStorage = storageBackend !== null;
+  const LEADS_CAP = storageBackend === "local" ? 5000 : 50000;
+
+  let idbPromise = null;
+  function idb() {
+    if (!idbPromise) idbPromise = new Promise((resolve, reject) => {
+      const req = window.indexedDB.open("mo-insurance-desk", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("kv");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return idbPromise;
+  }
+  function idbOp(mode, fn) {
+    return idb().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction("kv", mode);
+      const req = fn(tx.objectStore("kv"));
+      tx.oncomplete = () => resolve(req ? req.result : undefined);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    }));
+  }
+  async function storeGet(key) {
+    if (storageBackend === "idb") {
+      try { const v = await idbOp("readonly", s => s.get(key)); return v === undefined ? null : { key, value: v }; }
+      catch { return null; }
+    }
+    if (storageBackend === "local") {
+      try { const v = window.localStorage.getItem(key); return v === null ? null : { key, value: v }; }
+      catch { return null; }
+    }
+    return null;
+  }
+  async function storeSet(key, value) {
+    if (storageBackend === "idb") {
+      try { await idbOp("readwrite", s => s.put(value, key)); return { key, value }; } catch { return null; }
+    }
+    if (storageBackend === "local") {
+      try { window.localStorage.setItem(key, value); return { key, value }; } catch { return null; }
+    }
+    return null;
+  }
+  async function storeDelete(key) {
+    if (storageBackend === "idb") {
+      try { await idbOp("readwrite", s => s.delete(key)); return { key, deleted: true }; } catch { return null; }
+    }
+    if (storageBackend === "local") {
+      try { window.localStorage.removeItem(key); return { key, deleted: true }; } catch { return null; }
+    }
+    return null;
+  }
+
+  // ---------------- cloud sync ----------------
+  const cloud = {
+    url: "", token: "",
+    load() {
+      try {
+        const raw = window.localStorage.getItem(STORE_SYNC);
+        if (raw) { const c = JSON.parse(raw); this.url = c.url || ""; this.token = c.token || ""; }
+      } catch {}
+    },
+    save() { try { window.localStorage.setItem(STORE_SYNC, JSON.stringify({ url: this.url, token: this.token })); } catch {} },
+    on() { return !!(this.url && this.token); },
+    base() { return this.url.replace(/\/+$/, ""); },
+    async req(method, path, body) {
+      const resp = await fetch(this.base() + path, {
+        method,
+        headers: { Authorization: `Bearer ${this.token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!resp.ok) throw new Error(`sync ${resp.status}`);
+      return resp.json();
+    },
+    apiKey(storeKey) {
+      return storeKey === STORE_CFG ? "config" : storeKey === STORE_LEADS ? "leads" : storeKey === STORE_META ? "meta" : null;
+    },
+    async push(storeKey, valueString) {
+      if (!this.on()) return;
+      const k = this.apiKey(storeKey);
+      if (!k) return;
+      let obj = null;
+      try { obj = JSON.parse(valueString); } catch { obj = valueString; }
+      if (k === "config" && obj && typeof obj === "object") {
+        obj = { ...obj };
+        for (const f of CLOUD_STRIP_KEYS) delete obj[f];
+      }
+      await this.req("POST", "/state", { key: k, value: obj });
+    },
+    async pullAll() { return this.on() ? this.req("GET", "/state") : null; },
+    async health() { return (await fetch(this.base() + "/health")).json(); },
+  };
+  cloud.load();
+
+  const state = {
+    sources: structuredClone(ENGINE.BUILTIN_SOURCES),
+    enabled: new Set(Object.keys(ENGINE.BUILTIN_SOURCES)),
+    newest: {},
+    pullStat: {},
+    leads: new Map(),         // lead_key -> lead
+    tombstones: new Map(),    // lead_key -> { reason, date } (permanent DNC / opt-out / junk)
+    costLog: [],
+    leadEvents: [],
+    hiddenSources: new Set(),
+    hiddenTiers: new Set(),
+    stageFilter: null,        // null | homeowners | business_auto | commercial | xdate60
+    countyFilter: "target",   // target | St. Louis | Jefferson | St. Francois | all
+    seg: "all",               // all | tierA | dialready | needsscrub | xdate60
+    sortKey: "score",
+    sortDir: "desc",
+    running: false,
+    permitStackEnabled: true,
+    shovelsEnabled: true,
+    vertical: "roofing",
+    apifyFmt: null,
+  };
+
+  const fmtNum = n => Number(n || 0).toLocaleString("en-US");
+  const fmtMoney = v => "$" + (Math.round(Number(v || 0) * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const vkey = slug => slug + "@" + (state.vertical || "roofing");
+
+  function mapUrl(l) {
+    if (l.lat != null && l.lon != null) return `https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`;
+    const q = encodeURIComponent([l.address, l.city, l.state || "MO", l.zip].filter(Boolean).join(" "));
+    return `https://www.google.com/maps/search/?api=1&query=${q}`;
+  }
+
+  function e164Phone(p) {
+    const d = String(p || "").replace(/\D/g, "");
+    if (/^1\d{10}$/.test(d)) return "+1" + d.slice(1);
+    if (/^\d{10}$/.test(d)) return "+1" + d;
+    return String(p || "");
+  }
+
+  function parseCsvRows(text) {
+    const lines = String(text || "").split(/\r?\n/).filter(x => x.trim());
+    if (!lines.length) return [];
+    const parse = line => {
+      const out = []; let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQ) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else inQ = false; } else cur += ch; }
+        else if (ch === '"') inQ = true;
+        else if (ch === ",") { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out;
+    };
+    const head = parse(lines[0]).map(h => h.trim().toLowerCase());
+    return lines.slice(1).map(line => {
+      const vals = parse(line); const o = {};
+      head.forEach((h, i) => o[h] = (vals[i] || "").trim());
+      return o;
+    });
+  }
+
+  function logLeadEvent(type, lead, extra) {
+    const ev = {
+      event_id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      ts: new Date().toISOString(), type,
+      lead_key: lead ? (lead.lead_key || ENGINE.leadKey(lead)) : null,
+      line: lead ? lead.line : null,
+      county: lead ? lead.county : null,
+      tier: lead ? lead._tier : null,
+      score: lead ? lead._score : null,
+      ...(extra || {}),
+    };
+    state.leadEvents.unshift(ev);
+    if (state.leadEvents.length > 10000) state.leadEvents.length = 10000;
+    return ev;
+  }
+
+  // ---------- markets rail ----------
+  function renderMarkets() {
+    let rows = Object.keys(state.sources).sort().map(slug => {
+      const cfg = state.sources[slug];
+      const newest = state.newest[vkey(slug)];
+      const stat = state.pullStat[slug];
+      return `<div class="market">
+        <input type="checkbox" data-slug="${slug}" ${state.enabled.has(slug) ? "checked" : ""} aria-label="Include ${slug}">
+        <span class="name">${esc(slug)}</span>
+        <span class="kind">${esc(cfg.kind)}</span>
+        <span class="meta">${esc(cfg.dataset || "")}${newest ? ` &nbsp;&middot;&nbsp; synced ${esc(newest)}` : ""}</span>
+        ${stat ? `<span class="pullstat mono ${stat.cls}">${esc(stat.text)}</span>` : ""}
+      </div>`;
+    }).join("");
+
+    if ($("permitStackKey").value.trim()) {
+      const newest = state.newest[vkey("permitstack")];
+      const stat = state.pullStat["permitstack"];
+      rows += `<div class="market">
+        <input type="checkbox" id="permitStackEnabledCb" ${state.permitStackEnabled ? "checked" : ""}>
+        <span class="name">permitstack</span><span class="kind">premium</span>
+        <span class="meta">Missouri permits (PermitStack)${newest ? ` &nbsp;&middot;&nbsp; synced ${esc(newest)}` : ""}</span>
+        ${stat ? `<span class="pullstat mono ${stat.cls}">${esc(stat.text)}</span>` : ""}
+      </div>`;
+    }
+    if ($("shovelsKey").value.trim()) {
+      const newest = state.newest[vkey("shovels")];
+      const stat = state.pullStat["shovels"];
+      rows += `<div class="market">
+        <input type="checkbox" id="shovelsEnabledCb" ${state.shovelsEnabled ? "checked" : ""}>
+        <span class="name">shovels</span><span class="kind">premium</span>
+        <span class="meta">Missouri permits (Shovels via sync proxy)${newest ? ` &nbsp;&middot;&nbsp; synced ${esc(newest)}` : ""}</span>
+        ${stat ? `<span class="pullstat mono ${stat.cls}">${esc(stat.text)}</span>` : ""}
+      </div>`;
+    }
+    $("marketList").innerHTML = rows || `<p class="hint">No open-data portals added yet. Use "Find it" below or configure PermitStack/Shovels.</p>`;
+    $("marketList").querySelectorAll("input[data-slug]").forEach(cb => cb.addEventListener("change", () => {
+      cb.checked ? state.enabled.add(cb.dataset.slug) : state.enabled.delete(cb.dataset.slug);
+      queueSave();
+    }));
+    const psCb = document.getElementById("permitStackEnabledCb");
+    if (psCb) psCb.addEventListener("change", () => { state.permitStackEnabled = psCb.checked; queueSave(); });
+    const shCb = document.getElementById("shovelsEnabledCb");
+    if (shCb) shCb.addEventListener("change", () => { state.shovelsEnabled = shCb.checked; queueSave(); });
+  }
+
+  function ledgerLog(cls, msg) {
+    const t = new Date().toTimeString().slice(0, 8);
+    $("ledger").insertAdjacentHTML("beforeend",
+      `<div class="entry"><span class="t">${t}</span><span class="stamp ${cls}">${cls}</span><span class="msg">${esc(msg)}</span></div>`);
+    $("ledger").scrollTop = $("ledger").scrollHeight;
+  }
+
+  async function onAddMarket() {
+    const input = $("addInput").value.trim();
+    if (!input) { $("addInput").focus(); return; }
+    $("addBtn").disabled = true;
+    ENGINE.setAppToken($("appToken").value);
+    ENGINE.setVertical(state.vertical);
+    try {
+      const res = await ENGINE.addMarket(input, ledgerLog);
+      if (res) {
+        state.sources[res.slug] = res.cfg;
+        state.enabled.add(res.slug);
+        $("addInput").value = "";
+        renderMarkets();
+        queueSave();
+      }
+    } catch (e) { ledgerLog("failed", `Could not resolve "${input}": ${e.message}`); }
+    $("addBtn").disabled = false;
+  }
+
+  // ---------- merge leads (multi-key aware) ----------
+  function mergeLeads(leads, enrichCache) {
+    let added = 0;
+    for (const rawLead of leads || []) {
+      if (!rawLead) continue;
+      const lead = { ...rawLead };
+      lead.state = (lead.state || "MO").toUpperCase();
+      lead.line = ENGINE.VALID_LINES.includes(lead.line) ? lead.line : "homeowners";
+      lead.county = lead.county || ENGINE.classifyMissouriCounty(lead);
+      lead.lead_key = ENGINE.leadKey(lead);
+      lead.x_date = ENGINE.computeXDate(lead);
+      lead.disposition = ENGINE.VALID_DISPOSITIONS.includes(lead.disposition) ? lead.disposition : "new";
+
+      const key = lead.lead_key;
+      const prev = state.leads.get(key);
+      const intents = Object.assign({}, prev && prev.intents);
+      if (lead.intent && lead.issued_date) {
+        if (!intents[lead.intent] || lead.issued_date > intents[lead.intent]) intents[lead.intent] = lead.issued_date;
+      }
+      lead.intents = intents;
+
+      const donor = (prev && prev.phoneStatus) ? prev : (enrichCache && enrichCache.get(key));
+      if (donor && donor.phoneStatus && !lead.phone) {
+        Object.assign(lead, {
+          phoneStatus: donor.phoneStatus, phone: donor.phone, phoneType: donor.phoneType,
+          phoneDnc: donor.phoneDnc, phoneSource: donor.phoneSource, phoneAt: donor.phoneAt,
+          dncScrub: donor.dncScrub, dncScrubAt: donor.dncScrubAt, enrichCost: donor.enrichCost,
+        });
+      }
+      if (!lead.email && prev && prev.email) lead.email = prev.email;
+      if (!lead.contact_name && prev && prev.contact_name) lead.contact_name = prev.contact_name;
+      if (!lead.ownerName && prev && prev.ownerName) { lead.ownerName = prev.ownerName; lead.ownerSource = prev.ownerSource; }
+      if (prev && prev.verified && !lead.verified) {
+        lead.verified = prev.verified; lead.matched_address = prev.matched_address;
+        if (!lead.zip && prev.zip) lead.zip = prev.zip;
+      }
+      if (prev && prev.disposition && prev.disposition !== "new") lead.disposition = prev.disposition;
+      if (prev && prev.x_date_manual && prev.x_date) { lead.x_date = prev.x_date; lead.x_date_manual = true; }
+      if (prev && prev.permit_count && lead.permit_count) lead.permit_count = Math.max(prev.permit_count, lead.permit_count);
+      if (prev) ENGINE.keepBetterContractor(lead, prev);
+
+      // Permanent tombstone / DNC stickiness
+      if (state.tombstones.has(key) || lead.disposition === "dnc") {
+        lead.disposition = "dnc";
+        lead.phoneDnc = true;
+      }
+
+      if (!prev) { state.leads.set(key, lead); added++; }
+      else {
+        const merged = { ...prev, ...lead };
+        if (prev.trigger_date && lead.trigger_date && prev.trigger_date > lead.trigger_date) {
+          merged.trigger_date = prev.trigger_date;
+        }
+        state.leads.set(key, merged);
+      }
+    }
+    return added;
+  }
+
+  // ---------- Direct Importers (FMCSA, Deeds, MO SOS, Contractor Harvester) ----------
+  function handleFileImport(file, kind, noteEl) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      let rows = [];
+      try {
+        if (/\.json$/i.test(file.name) || text.trim().startsWith("{") || text.trim().startsWith("[")) {
+          const parsed = JSON.parse(text);
+          rows = Array.isArray(parsed) ? parsed : (parsed.leads || parsed.rows || parsed.carriers || []);
+        } else {
+          rows = parseCsvRows(text);
+        }
+      } catch (e) { noteEl.textContent = `Import error: ${e.message}`; return; }
+
+      const normalized = [];
+      for (const r of rows) {
+        const l = kind === "fmcsa" ? ENGINE.normalizeFmcsaRow(r)
+          : kind === "deed" ? ENGINE.normalizeDeedRow(r)
+          : ENGINE.normalizeMoSosRow(r);
+        if (l) normalized.push(l);
+      }
+      if (!normalized.length) { noteEl.textContent = "No valid rows found in file."; return; }
+      const added = mergeLeads(normalized, null);
+      const inTarget = normalized.filter(l => ENGINE.isTargetMissouriCounty(l)).length;
+      logLeadEvent("import_" + kind, null, { total: normalized.length, added, targetCounties: inTarget, file: file.name });
+      noteEl.textContent = `Imported ${fmtNum(normalized.length)} rows (${fmtNum(added)} new · ${fmtNum(inTarget)} in target 3 counties).`;
+      renderResults();
+      queueSave();
+    };
+    reader.readAsText(file);
+  }
+
+  function onHarvestContractors() {
+    const permits = [...state.leads.values()].filter(l => l.contractor || l.permit_id);
+    if (!permits.length) { $("harvestNote").textContent = "No permit leads loaded yet — pull permits first."; return; }
+    const harvested = ENGINE.extractContractorsFromPermits(permits);
+    if (!harvested.length) { $("harvestNote").textContent = "No named commercial contractors found on loaded permits."; return; }
+    const added = mergeLeads(harvested, null);
+    logLeadEvent("harvest_contractors", null, { found: harvested.length, added });
+    $("harvestNote").textContent = `Harvested ${fmtNum(harvested.length)} contractors (${fmtNum(added)} new commercial leads).`;
+    renderResults();
+    queueSave();
+  }
+
+  // ---------- Permit Pull ----------
+  const OVERLAP_DAYS = 7;
+  function effectiveSince(slug, manual) {
+    const last = state.newest[slug];
+    if (!last) return manual;
+    const overlapStart = new Date(new Date(last + "T00:00:00Z").getTime() - OVERLAP_DAYS * 864e5).toISOString().slice(0, 10);
+    return (manual && manual > overlapStart) ? manual : overlapStart;
+  }
+
+  async function onPull() {
+    if (state.running) return;
+    const slugs = [...state.enabled].sort();
+    const psKey = $("permitStackKey").value.trim();
+    const psOn = state.permitStackEnabled && !!psKey;
+    const shKey = $("shovelsKey").value.trim();
+    const shOn = state.shovelsEnabled && !!shKey;
+    if (!slugs.length && !psOn && !shOn) { $("runNote").textContent = "Enable a permit market or add PermitStack/Shovels key first."; return; }
+
+    state.running = true;
+    $("pullBtn").disabled = true;
+    ENGINE.setAppToken($("appToken").value);
+    ENGINE.setVertical(state.vertical || "roofing");
+    const manualSince = $("since").value || null;
+    const manualUntil = $("until").value || null;
+    const maxRows = Math.min(10000, Math.max(25, parseInt($("maxRows").value, 10) || 1000));
+    const forceFull = $("forceFull").checked;
+
+    const enrichCache = new Map();
+    if (forceFull) {
+      const beingPulled = [...slugs, ...(psOn ? ["permitstack"] : []), ...(shOn ? ["shovels"] : [])];
+      for (const [k, l] of state.leads) {
+        if (!beingPulled.includes(l.source) || l.vertical !== state.vertical) continue;
+        if (l.phoneStatus || l.enrichCost) enrichCache.set(k, l);
+        state.leads.delete(k);
+      }
+    }
+    state.pullStat = {};
+    let done = 0, total = slugs.length + (psOn ? 1 : 0) + (shOn ? 1 : 0);
+
+    const freePull = ENGINE.pool(slugs, 3, async (slug) => {
+      state.pullStat[slug] = { cls: "busy", text: "pulling…" };
+      renderMarkets();
+      $("runNote").textContent = `Pulling ${done}/${total}…`;
+      const since = (forceFull || manualUntil) ? manualSince : effectiveSince(vkey(slug), manualSince);
+      try {
+        const leads = await ENGINE.pullSource(slug, state.sources[slug], since, maxRows, manualUntil);
+        const added = mergeLeads(leads, enrichCache);
+        const contractors = ENGINE.extractContractorsFromPermits(leads);
+        const cAdded = mergeLeads(contractors, null);
+        const newest = leads.map(l => l.issued_date).filter(Boolean).sort().at(-1);
+        if (!manualUntil && newest && (!state.newest[vkey(slug)] || newest > state.newest[vkey(slug)])) state.newest[vkey(slug)] = newest;
+        state.pullStat[slug] = { cls: "ok", text: `${fmtNum(leads.length)} permits (${fmtNum(added)} new) · ${fmtNum(cAdded)} contractors` };
+      } catch (e) {
+        state.pullStat[slug] = { cls: "err", text: `failed: ${String(e.message || e).slice(0, 65)}` };
+      }
+      done++; $("runNote").textContent = `Pulling ${done}/${total}…`; renderMarkets();
+    });
+
+    const psPull = (async () => {
+      if (!psOn) return;
+      state.pullStat["permitstack"] = { cls: "busy", text: "pulling…" };
+      renderMarkets();
+      const since = (forceFull || manualUntil) ? manualSince : effectiveSince(vkey("permitstack"), manualSince);
+      const filters = {
+        city: $("psCity").value.trim(),
+        state: ($("psState").value.trim() || "MO").toUpperCase(),
+        zip: $("psZip").value.trim(),
+        minValue: $("psMinValue").value.trim(),
+      };
+      try {
+        const ps = await ENGINE.pullPermitStack(psKey, filters, since, maxRows, manualUntil);
+        const added = mergeLeads(ps.leads, enrichCache);
+        const cAdded = mergeLeads(ENGINE.extractContractorsFromPermits(ps.leads), null);
+        const newest = ps.leads.map(l => l.issued_date).filter(Boolean).sort().at(-1);
+        if (!manualUntil && newest && (!state.newest[vkey("permitstack")] || newest > state.newest[vkey("permitstack")])) state.newest[vkey("permitstack")] = newest;
+        state.pullStat["permitstack"] = { cls: "ok", text: `${fmtNum(ps.leads.length)} permits (${fmtNum(added)} new) · ${fmtNum(cAdded)} contractors` };
+      } catch (e) {
+        state.pullStat["permitstack"] = { cls: "err", text: `failed: ${String(e.message || e).slice(0, 75)}` };
+      }
+      done++; renderMarkets();
+    })();
+
+    const shPull = (async () => {
+      if (!shOn) return;
+      state.pullStat["shovels"] = { cls: "busy", text: "pulling…" };
+      renderMarkets();
+      if (!cloud.on()) {
+        state.pullStat["shovels"] = { cls: "err", text: "connect Cloud sync first (Shovels routes via proxy)" };
+        done++; renderMarkets(); return;
+      }
+      const geoId = ($("shovelsGeo").value.trim() || "MO").toUpperCase();
+      const tag = $("shovelsTagOv").value.trim() || (ENGINE.VERTICALS[state.vertical] || {}).shovelsTag || "roofing";
+      const since = (forceFull || manualUntil) ? manualSince : effectiveSince(vkey("shovels"), manualSince);
+      const shovelsReq = async params => {
+        const u = new URL(cloud.base() + "/proxy/shovels");
+        for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+        const resp = await fetch(u.toString(), { headers: { Authorization: `Bearer ${cloud.token}`, "X-Shovels-Key": shKey } });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.detail || data.error || `shovels ${resp.status}`);
+        return data;
+      };
+      try {
+        const { leads } = await ENGINE.pullShovels(shovelsReq, { geoId, tag, since, until: manualUntil, maxRows });
+        const added = mergeLeads(leads, enrichCache);
+        const cAdded = mergeLeads(ENGINE.extractContractorsFromPermits(leads), null);
+        const newest = leads.map(l => l.issued_date).filter(Boolean).sort().at(-1);
+        if (!manualUntil && newest && (!state.newest[vkey("shovels")] || newest > state.newest[vkey("shovels")])) state.newest[vkey("shovels")] = newest;
+        state.pullStat["shovels"] = { cls: "ok", text: `${fmtNum(leads.length)} permits (${fmtNum(added)} new) · ${fmtNum(cAdded)} contractors` };
+      } catch (e) {
+        state.pullStat["shovels"] = { cls: "err", text: `failed: ${String(e.message || e).slice(0, 75)}` };
+      }
+      done++; renderMarkets();
+    })();
+
+    await Promise.all([freePull, psPull, shPull]);
+    $("runNote").textContent = "";
+    state.running = false;
+    $("pullBtn").disabled = false;
+    renderResults();
+    queueSave();
+  }
+
+  // ---------- Enrichment (Census, Tracerfy, Apify, RealValidito) ----------
+  const UNIT_COSTS = { tracerfyHit: 0.10, apifyPerAddress: 0.007, rvPerNumber: 0.003 };
+  function logCost(provider, count, hits, cost, est) {
+    if (!count || !(cost > 0)) return;
+    state.costLog.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      date: new Date().toISOString().slice(0, 10),
+      provider, count, hits, cost: Math.round(cost * 100) / 100, est: !!est,
+    });
+  }
+  // Skip-trace gate: FMCSA Business Auto rows carry skipTraceNeeded === false and bypass Tracerfy/Apify.
+  const needsSkipTrace = l => l.skipTraceNeeded !== false && l.line !== "business_auto"
+    && !l._tombstoned && l.disposition !== "dnc" && !!l.address && !l.addrIncomplete;
+
+  let verifying = false;
+  async function onVerifyAddresses() {
+    if (verifying) return;
+    const cap = Math.max(1, Math.min(2000, parseInt($("verifyCap").value, 10) || 100));
+    const batch = filteredLeads().filter(l => !l.verified && l.address && !l.addrIncomplete).slice(0, cap);
+    if (!batch.length) { $("verifyNote").textContent = "nothing unverified in view"; return; }
+    verifying = true; $("verifyBtn").disabled = true;
+    let done = 0, matched = 0;
+    const setNote = () => { $("verifyNote").textContent = `verifying ${done}/${batch.length}… (${matched} matched)`; };
+    setNote();
+    await ENGINE.pool(batch, 3, async lead => {
+      try {
+        const r = await ENGINE.censusVerify(lead);
+        lead.verified = r.verified;
+        if (r.verified === "match") {
+          matched++;
+          lead.matched_address = r.matched_address;
+          if (!lead.zip && r.zip) lead.zip = r.zip;
+          if (lead.lat == null && r.lat != null) { lead.lat = r.lat; lead.lon = r.lon; }
+          lead.county = ENGINE.classifyMissouriCounty({ county: lead.county === "Other MO" ? "" : lead.county, city: lead.city, zip: lead.zip });
+        }
+      } catch { lead.verified = null; }
+      done++; setNote();
+      if (done % 10 === 0) renderTable();
+    });
+    verifying = false; $("verifyBtn").disabled = false;
+    $("verifyNote").textContent = `verified ${matched}/${batch.length} matched`;
+    renderResults(); queueSave();
+  }
+
+  let enriching = false;
+  function updateEnrichUI(rows) {
+    const key = $("tracerfyKey").value.trim();
+    const pending = rows.filter(l => needsSkipTrace(l) && (!l.phoneStatus || (l.phoneStatus === "no-match" && l.phoneSource === "apify")));
+    $("enrichBtn").disabled = enriching || !key || !pending.length;
+    if (!key || !pending.length) { $("enrichCost").textContent = ""; return; }
+    const cap = Math.max(1, Math.min(500, parseInt($("enrichCap").value, 10) || 25));
+    const n = Math.min(cap, pending.length);
+    $("enrichCost").textContent = `up to ${fmtMoney(n * UNIT_COSTS.tracerfyHit)} for ${fmtNum(n)} rows (FMCSA bypassed)`;
+  }
+
+  async function onEnrichPhones() {
+    if (enriching) return;
+    const key = $("tracerfyKey").value.trim();
+    if (!key) return;
+    const cap = Math.max(1, Math.min(500, parseInt($("enrichCap").value, 10) || 25));
+    const batch = filteredLeads().filter(l => needsSkipTrace(l) && (!l.phoneStatus || (l.phoneStatus === "no-match" && l.phoneSource === "apify"))).slice(0, cap);
+    if (!batch.length) { $("enrichCost").textContent = "nothing needing skip-trace in view"; return; }
+    enriching = true; $("enrichBtn").disabled = true;
+    let done = 0, found = 0;
+    const setNote = () => { $("enrichCost").textContent = `enriching ${done}/${batch.length}… (${found} found)`; };
+    setNote();
+    await ENGINE.pool(batch, 4, async lead => {
+      try {
+        const r = await ENGINE.tracerfyLookup(key, lead);
+        Object.assign(lead, {
+          phoneStatus: r.status, phone: r.phone || null, phoneType: r.phoneType || null,
+          phoneDnc: !!r.phoneDnc,
+          contact_name: r.ownerName || lead.contact_name || lead.ownerName || "",
+          ownerName: r.ownerName || lead.ownerName || null,
+          ownerSource: r.ownerName ? "tracerfy" : lead.ownerSource,
+          phoneSource: "tracerfy", dncScrub: null, dncScrubAt: null,
+          phoneAt: new Date().toISOString().slice(0, 10),
+        });
+        if (r.status === "found") { found++; lead.enrichCost = (lead.enrichCost || 0) + UNIT_COSTS.tracerfyHit; }
+      } catch (e) { Object.assign(lead, { phoneStatus: "error", phoneError: String(e.message || e).slice(0, 100) }); }
+      done++; setNote(); renderTable();
+    });
+    logCost("tracerfy", done, found, found * UNIT_COSTS.tracerfyHit, false);
+    enriching = false; renderResults(); queueSave();
+  }
+
+  let apifying = false;
+  async function onApifyEnrich() {
+    if (apifying) return;
+    const token = $("apifyToken").value.trim();
+    if (!token) return;
+    const actor = $("apifyActor").value.trim() || ENGINE.APIFY_DEFAULT_ACTOR;
+    const cap = Math.max(1, Math.min(1000, parseInt($("apifyCap").value, 10) || 25));
+    const batch = filteredLeads().filter(l => needsSkipTrace(l) && !l.phoneStatus).slice(0, cap);
+    if (!batch.length) { $("apifyNote").textContent = "nothing needing skip-trace in view"; return; }
+    apifying = true; $("apifyBtn").disabled = true;
+    const fullAddr = l => [l.address, l.city, [l.state || "MO", l.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    try {
+      const results = await ENGINE.apifySkipTrace(token, actor, batch.map(fullAddr), m => { $("apifyNote").textContent = m; }, state.apifyFmt);
+      if (results.schema) state.apifyFmt = results.schema;
+      let found = 0;
+      batch.forEach((lead, i) => {
+        const r = results[i];
+        if (r && r.found) {
+          found++;
+          Object.assign(lead, {
+            phoneStatus: r.phone ? "found" : "no-phone", phone: r.phone || null, phoneType: r.phoneType || null,
+            phoneDnc: null, phoneAt: new Date().toISOString().slice(0, 10), phoneSource: "apify",
+            contact_name: r.ownerName || lead.contact_name || "", ownerName: r.ownerName || lead.ownerName || null,
+            ownerSource: r.ownerName ? "apify" : lead.ownerSource, email: r.email || lead.email || null,
+          });
+        } else if (r) Object.assign(lead, { phoneStatus: "no-match", phoneSource: "apify" });
+        lead.enrichCost = (lead.enrichCost || 0) + UNIT_COSTS.apifyPerAddress;
+      });
+      logCost("apify", batch.length, found, batch.length * UNIT_COSTS.apifyPerAddress, true);
+      $("apifyNote").textContent = `done: ${found}/${batch.length} found — run Scrub DNC before consumer dialing`;
+    } catch (e) { $("apifyNote").textContent = `error: ${String(e.message || e).slice(0, 110)}`; }
+    apifying = false; $("apifyBtn").disabled = !$("apifyToken").value.trim();
+    renderResults(); queueSave();
+  }
+
+  let scrubbing = false;
+  async function onDncScrub() {
+    if (scrubbing) return;
+    const key = $("rvKey").value.trim(), secret = $("rvSecret").value.trim();
+    if (!key || !secret) return;
+    const targets = allLeads().filter(l => l.phoneStatus === "found" && l.phone && ((l.phoneDnc == null && !l.dncScrub) || l._dncStale));
+    if (!targets.length) { $("dncNote").textContent = "no unscrubbed or stale phones"; return; }
+    scrubbing = true; $("dncBtn").disabled = true;
+    $("dncNote").textContent = `scrubbing ${fmtNum(targets.length)} numbers…`;
+    try {
+      const verdicts = await ENGINE.rvDncScrub(key, secret, targets.map(l => l.phone));
+      let clean = 0, dnc = 0, lit = 0, bad = 0;
+      const today = new Date().toISOString().slice(0, 10);
+      for (const l of targets) {
+        const v = verdicts.get(ENGINE.tenDigits(l.phone));
+        if (!v) continue;
+        l.dncScrub = v; l.dncScrubAt = today;
+        l.enrichCost = (l.enrichCost || 0) + UNIT_COSTS.rvPerNumber;
+        if (v === "clean") { l.phoneDnc = false; clean++; }
+        else if (v === "dnc") { l.phoneDnc = true; dnc++; }
+        else if (v === "litigator") { l.phoneDnc = true; lit++; }
+        else bad++;
+      }
+      logCost("realvalidito", targets.length, clean + dnc + lit + bad, targets.length * UNIT_COSTS.rvPerNumber, true);
+      $("dncNote").textContent = `scrubbed: ${clean} clean · ${dnc} DNC · ${lit} litigator · ${bad} invalid`;
+    } catch (e) { $("dncNote").textContent = `error: ${String(e.message || e).slice(0, 110)}`; }
+    scrubbing = false; $("dncBtn").disabled = !($("rvKey").value.trim() && $("rvSecret").value.trim());
+    renderResults(); queueSave();
+  }
+
+  // ---------- decorate & filtering ----------
+  const DNC_STALE_MS = 31 * 864e5;
+  function decorate(l) {
+    const key = l.lead_key || ENGINE.leadKey(l);
+    l.lead_key = key;
+    l.county = l.county || ENGINE.classifyMissouriCounty(l);
+    l.x_date = ENGINE.computeXDate(l);
+    l._tombstoned = state.tombstones.get(key) || (l.disposition === "dnc" ? { reason: "disposition: dnc", date: "" } : null);
+    const scrubAtMs = Date.parse(l.dncScrubAt || "");
+    const phoneAtMs = Date.parse(l.phoneAt || "");
+    l._dncStale = l.phoneStatus === "found" && (l.dncScrub === "clean" || l.phoneDnc === false) && (l.dncScrub
+      ? (!Number.isFinite(scrubAtMs) || (Date.now() - scrubAtMs) > DNC_STALE_MS)
+      : (!Number.isFinite(phoneAtMs) || (Date.now() - phoneAtMs) > DNC_STALE_MS));
+    if (l.line === "homeowners" && l.intents) {
+      const rp = ENGINE.roofProfile(l.intents, l.issued_date);
+      if (rp) { l.roof_age_yrs = rp.roofAgeYrs; l.roof_window = rp.roofWindow; }
+    }
+    const st = ENGINE.scoreLead(l, { dncStale: l._dncStale });
+    l._score = st.score; l._tier = st.tier;
+    l._evidence = ENGINE.evidenceLine(l);
+    return l;
+  }
+
+  function allLeads() {
+    const arr = [...state.leads.values()].map(decorate);
+    ENGINE.tagBundleMatches(arr);
+    const key = state.sortKey || "score";
+    const dir = state.sortDir === "asc" ? 1 : -1;
+    const numeric = key === "score";
+    return arr.sort((a, b) => {
+      let av = key === "score" ? a._score : a[key];
+      let bv = key === "score" ? b._score : b[key];
+      if (numeric) { av = av == null ? -Infinity : Number(av); bv = bv == null ? -Infinity : Number(bv); }
+      else { av = String(av ?? "").toLowerCase(); bv = String(bv ?? "").toLowerCase(); }
+      return (av < bv ? -1 : av > bv ? 1 : 0) * dir;
+    });
+  }
+
+  function filteredLeads() {
+    const q = $("search").value.trim().toLowerCase();
+    const hideDnc = $("hideDnc").checked;
+    const ownerOccOnly = $("ownerOccOnly").checked;
+    const bundleOnly = $("bundleOnly").checked;
+    return allLeads().filter(l => {
+      if (state.hiddenSources.has(l.source)) return false;
+      if (state.hiddenTiers.has(l._tier)) return false;
+      if (hideDnc && (l._tombstoned || l.disposition === "dnc" || l.dncScrub === "litigator")) return false;
+      if (ownerOccOnly && l.occupancy !== "owner_occupied") return false;
+      if (bundleOnly && !l._bundleMatch) return false;
+      if (state.countyFilter === "target" && !ENGINE.isTargetMissouriCounty(l)) return false;
+      if (ENGINE.TARGET_COUNTIES.includes(state.countyFilter) && l.county !== state.countyFilter) return false;
+      if (state.stageFilter === "homeowners" && l.line !== "homeowners") return false;
+      if (state.stageFilter === "business_auto" && l.line !== "business_auto") return false;
+      if (state.stageFilter === "commercial" && l.line !== "commercial") return false;
+      if (state.stageFilter === "xdate60" && !ENGINE.isXDateUpcoming(l, 60)) return false;
+      if (state.seg === "tierA" && l._tier !== "A") return false;
+      if (state.seg === "dialready" && !(l.phoneStatus === "found" && ENGINE.isDialExportSafe(l))) return false;
+      if (state.seg === "needsscrub" && !(l.phoneStatus === "found" && ((l.phoneDnc == null && !l.dncScrub) || l._dncStale))) return false;
+      if (state.seg === "xdate60" && !ENGINE.isXDateUpcoming(l, 60)) return false;
+      if (!q) return true;
+      return [l.lead_key, l.business_name, l.contact_name, l.usdot, l.address, l.city, l.county, l.zip, l.trigger_type, l._evidence, l.disposition]
+        .join(" ").toLowerCase().includes(q);
+    });
+  }
+
+  // ---------- rendering ----------
+  const LINE_LABELS = { homeowners: "Homeowners", business_auto: "Business Auto", commercial: "Commercial" };
+  function phoneCell(l) {
+    if (l.phoneStatus === "found" && l.phone) {
+      const scrub = l.dncScrub === "clean" ? '<span class="vmark ok" title="RealValidito clean">&#10003;</span>'
+        : l.dncScrub === "litigator" ? '<span class="dnc-flag" title="TCPA litigator — blocked">LIT</span>'
+        : l.dncScrub === "invalid" ? '<span class="no-match" title="Invalid number">bad#</span>'
+        : (l.phoneDnc == null ? '<span class="vmark bad" title="Unscrubbed — run Scrub DNC before consumer dialing">?</span>' : "");
+      const stale = l._dncStale ? '<span class="vmark bad" title="DNC scrub >31d stale">~</span>' : "";
+      const email = l.email ? `<br><span class="hint" style="margin:0;font-size:.68rem;">${esc(l.email)}</span>` : "";
+      return `${esc(l.phone)}${l.phoneDnc === true && l.dncScrub !== "litigator" ? '<span class="dnc-flag">DNC</span>' : ""}${scrub}${stale}${email}`;
+    }
+    if (l.email) return `<span class="hint" style="margin:0;font-size:.68rem;">${esc(l.email)}</span>`;
+    if (l.phoneStatus === "no-match" || l.phoneStatus === "no-phone") return `<span class="no-match">no match</span>`;
+    return "";
+  }
+
+  function renderResults() {
+    const all = allLeads();
+    renderCostLog();
+    if (!all.length) {
+      $("figures").hidden = true; $("filters").hidden = true;
+      $("leadTable").hidden = true; $("truncNote").hidden = true;
+      $("emptyState").style.display = "";
+      renderTodo([]); renderQueues([]);
+      return;
+    }
+    $("emptyState").style.display = "none";
+    $("figures").hidden = false; $("filters").hidden = false;
+
+    const targetAll = all.filter(l => ENGINE.isTargetMissouriCounty(l));
+    const homeN = all.filter(l => l.line === "homeowners").length;
+    const autoN = all.filter(l => l.line === "business_auto").length;
+    const comN = all.filter(l => l.line === "commercial").length;
+    const x60N = all.filter(l => ENGINE.isXDateUpcoming(l, 60) && !l._tombstoned).length;
+    const stages = [
+      [null,            fmtNum(all.length),  "Inventory",     `${fmtNum(targetAll.length)} in 3 target counties`],
+      ["homeowners",    fmtNum(homeN),       "Homeowners",    "Permits + Deeds"],
+      ["business_auto", fmtNum(autoN),       "Business Auto", "FMCSA carriers & fleets"],
+      ["commercial",    fmtNum(comN),        "Commercial",    "MO SOS + Contractors"],
+      ["xdate60",       fmtNum(x60N),        "X-Date ≤60d",   "Upcoming policy renewals"],
+    ];
+    $("figures").innerHTML = stages.map(([k, n, lbl, sub]) =>
+      `<button class="pl${state.stageFilter === k ? " on" : ""}" data-stage="${k === null ? "" : k}">
+        <span class="pl-n">${n}</span><span class="pl-l">${lbl}</span><span class="pl-s">${esc(sub)}</span>
+      </button>`).join("");
+
+    // County bar counts
+    const cCounts = {
+      target: targetAll.length,
+      "St. Louis": all.filter(l => l.county === "St. Louis").length,
+      "Jefferson": all.filter(l => l.county === "Jefferson").length,
+      "St. Francois": all.filter(l => l.county === "St. Francois").length,
+      all: all.length,
+    };
+    document.querySelectorAll("#countyBar button").forEach(b => {
+      if (!b.dataset.label) b.dataset.label = b.textContent.trim();
+      b.classList.toggle("on", b.dataset.county === state.countyFilter);
+      b.innerHTML = `${esc(b.dataset.label)} <span class="c">${fmtNum(cCounts[b.dataset.county] ?? 0)}</span>`;
+    });
+
+    // Segment counts
+    const segCounts = {
+      all: all.length,
+      tierA: all.filter(l => l._tier === "A").length,
+      dialready: all.filter(l => l.phoneStatus === "found" && ENGINE.isDialExportSafe(l)).length,
+      needsscrub: all.filter(l => l.phoneStatus === "found" && ((l.phoneDnc == null && !l.dncScrub) || l._dncStale)).length,
+      xdate60: x60N,
+    };
+    document.querySelectorAll("#seg button").forEach(b => {
+      if (!b.dataset.label) b.dataset.label = b.textContent.trim();
+      b.classList.toggle("on", b.dataset.seg === state.seg);
+      b.innerHTML = `${esc(b.dataset.label)} <span class="c">${fmtNum(segCounts[b.dataset.seg] ?? 0)}</span>`;
+    });
+
+    const bySource = {};
+    for (const l of all) bySource[l.source] = (bySource[l.source] || 0) + 1;
+    $("chips").innerHTML = Object.keys(bySource).sort().map(s =>
+      `<button class="chip" data-src="${esc(s)}" aria-pressed="${!state.hiddenSources.has(s)}">${esc(s)} ${fmtNum(bySource[s])}</button>`
+    ).join(" ");
+    $("chips").querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => {
+      const s = ch.dataset.src;
+      state.hiddenSources.has(s) ? state.hiddenSources.delete(s) : state.hiddenSources.add(s);
+      renderResults(); queueSave();
+    }));
+
+    renderQueues(all);
+    renderTodo(all);
+    renderTable();
+  }
+
+  function renderQueues(all) {
+    const aCount = all.filter(l => l._tier === "A" && !l._tombstoned).length;
+    const dialCount = all.filter(l => l.phoneStatus === "found" && ENGINE.isDialExportSafe(l)).length;
+    $("queueStats").textContent = all.length
+      ? `${fmtNum(aCount)} Tier A · ${fmtNum(dialCount)} dial-safe · ${fmtNum(state.tombstones.size)} DNC/tombstoned`
+      : "Import leads to populate agent queues.";
+    $("queueRow").innerHTML = ENGINE.AGENT_QUEUES.map(q => {
+      const n = all.filter(l => q.test(l)).length;
+      return `<button class="packbtn" data-queue="${q.id}" ${n ? "" : "disabled"} title="${esc(q.desc)}">
+        <span class="pk-nm">${esc(q.label)}<span class="pk-sub">${esc(q.desc.slice(0, 68))}${q.desc.length > 68 ? "…" : ""}</span></span>
+        <span class="pk-ct">${fmtNum(n)}</span>
+      </button>`;
+    }).join("");
+  }
+
+  function renderTodo(all) {
+    const items = [];
+    if (!all.length) {
+      items.push({ t: "Import FMCSA Business Auto leads", c: "priority 1", act: "drawer" });
+      items.push({ t: "Import County Deeds or MO SOS CSV", c: "open drawer", act: "drawer" });
+      items.push({ t: "Pull MO roofing / building permits", c: "top right", act: "pull" });
+    } else {
+      const cancels = all.filter(l => l.trigger_type === "fmcsa_pending_cancel" && !l._tombstoned && ENGINE.isTargetMissouriCounty(l)).length;
+      const staleDnc = all.filter(l => l._dncStale).length;
+      const unscrubbed = all.filter(l => l.phoneStatus === "found" && l.phoneDnc == null && !l.dncScrub).length;
+      const xSoon = all.filter(l => ENGINE.isXDateUpcoming(l, 60) && ENGINE.isDialExportSafe(l)).length;
+      const phoneless = all.filter(l => needsSkipTrace(l) && !l.phoneStatus).length;
+      if (cancels) items.push({ t: `${fmtNum(cancels)} FMCSA pending cancel${cancels === 1 ? "" : "s"}`, c: "call now", act: "queue:hot_business_auto", urg: true });
+      if (staleDnc) items.push({ t: `Re-scrub ${fmtNum(staleDnc)} stale DNC verdicts`, c: ">31d old", act: "scrub", urg: true });
+      if (unscrubbed) items.push({ t: `Scrub ${fmtNum(unscrubbed)} unscrubbed phones`, c: "RealValidito", act: "scrub" });
+      if (xSoon) items.push({ t: `${fmtNum(xSoon)} X-Dates within 60 days`, c: "export queue", act: "queue:x_date_upcoming" });
+      if (phoneless) items.push({ t: `${fmtNum(phoneless)} Homeowners/Biz rows need phone`, c: "skip-trace", act: "enrich" });
+      if (!items.length) items.push({ t: "All queues clean and ready for outreach.", c: "", act: null });
+    }
+    $("todoList").innerHTML = items.map(i => i.act
+      ? `<a href="#" data-act="${i.act}" class="${i.urg ? "urg" : ""}"><span>${esc(i.t)}</span><span class="c">${esc(i.c)}</span></a>`
+      : `<div class="clear">${esc(i.t)}</div>`).join("");
+  }
+
+  const ROW_CAP = 500;
+  function renderTable() {
+    const rows = filteredLeads();
+    $("leadTable").hidden = false;
+    const viewRows = rows.slice(0, ROW_CAP);
+    $("leadBody").innerHTML = viewRows.map((l, vi) => `<tr data-i="${vi}">
+      <td><span class="tiertag t${l._tier}" title="Score ${l._score}/100">${l._tier} ${l._score}</span>${l._bundleMatch ? `<span class="flagtag bundle">bundle</span>` : ""}${l._tombstoned ? `<span class="flagtag urgent">DNC</span>` : ""}</td>
+      <td><span class="linetag ${esc(l.line)}">${esc(LINE_LABELS[l.line] || l.line)}</span></td>
+      <td>${esc(l.county || "Other MO")}</td>
+      <td><strong>${esc(l.business_name || l.contact_name || "—")}</strong>${l.business_name && l.contact_name ? `<br><span class="hint" style="margin:0;">${esc(l.contact_name)}</span>` : ""}</td>
+      <td class="addr">${esc(l.address || "—")}${l.verified === "match" ? `<span class="vmark ok" title="Census verified">&#10003;</span>` : ""}<br><span class="hint" style="margin:0;">${esc([l.city, l.state, l.zip].filter(Boolean).join(" "))}</span></td>
+      <td class="phone mono">${phoneCell(l)}</td>
+      <td><span class="flagtag ${l.trigger_type === "fmcsa_pending_cancel" ? "urgent" : "good"}">${esc(l.trigger_type || "—")}</span></td>
+      <td class="date mono">${esc(l.x_date || "—")}</td>
+      <td><span class="clamp" title="${esc(l._evidence)}">${esc(l._evidence)}</span></td>
+      <td class="mono">${esc(l.disposition || "new")}</td>
+    </tr>`).join("");
+    $("leadBody").querySelectorAll("tr[data-i]").forEach(tr => tr.addEventListener("click", () => openSheet(viewRows[+tr.dataset.i])));
+    const over = rows.length - ROW_CAP;
+    $("truncNote").hidden = over <= 0;
+    if (over > 0) $("truncNote").textContent = `Showing top ${fmtNum(ROW_CAP)} of ${fmtNum(rows.length)} leads. Export CSV to get every row.`;
+    $("exportCsv").textContent = `Export CSV (${fmtNum(rows.length)})`;
+    updateEnrichUI(rows);
+    document.querySelectorAll("#leadTable thead th.sortable").forEach(th => {
+      const a = th.querySelector(".arrow");
+      a.textContent = th.dataset.key === state.sortKey ? (state.sortDir === "asc" ? "▲" : "▼") : "";
+    });
+  }
+
+  function renderCostLog() {
+    const total = state.costLog.reduce((s, e) => s + (e.cost || 0), 0);
+    $("costLogCount").textContent = `${state.costLog.length}${total ? " · " + fmtMoney(total) : ""}`;
+    $("costLogList").innerHTML = state.costLog.length
+      ? state.costLog.map(e => `<div class="salerow"><span class="mono">${esc(e.date)}</span><b>${esc(e.provider)}</b><span>${fmtNum(e.count)} lookups (${fmtNum(e.hits)} hits)</span><span>${fmtMoney(e.cost)}</span></div>`).join("")
+      : `<div class="salerow"><span class="hint" style="margin:0;">No enrichment spend yet.</span></div>`;
+  }
+
+  // ---------- Exports (strict ship-gate + TCPA banner) ----------
+  function download(name, text, type) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  function toCsv(rows) {
+    const cols = ENGINE.AGENT_CSV_COLS;
+    const cell = v => {
+      v = String(v ?? "");
+      if (/^[=+\-@]/.test(v) && !/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(v) && !/^\+1\d{10}$/.test(v)) v = "'" + v;
+      return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+    const mapped = rows.map(r => ENGINE.agentExportRow({ ...r, phone: e164Phone(r.phone) }, { leadKey: r.lead_key }));
+    return [cols.join(","), ...mapped.map(r => cols.map(c => cell(r[c])).join(","))].join("\r\n");
+  }
+  function performExport(rows, file, label) {
+    if (!rows.length) { $("exportNote").textContent = "No rows to export."; return; }
+    const before = rows.length;
+    const safe = rows.filter(l => ENGINE.isDialExportSafe(l));
+    const dropped = before - safe.length;
+    if (!safe.length) {
+      $("exportNote").textContent = `Blocked: all ${fmtNum(before)} rows failed DNC/litigator/stale/tombstone compliance gate.`;
+      return;
+    }
+    const ok = confirm(
+      `Export ${fmtNum(safe.length)} dial-safe rows (${label})?`
+      + (dropped ? `\nSuppressed ${fmtNum(dropped)} rows by compliance ship-gate (DNC / litigator / invalid / stale >31d / tombstoned).` : "")
+      + `\n\nCOMPLIANCE REMINDER:\n`
+      + `• Pre-2023 federal TCPA PEWC rules still govern autodialed/prerecorded marketing calls & texts.\n`
+      + `• Honor all opt-outs within 10 business days (FCC 26-67, eff. Nov 25, 2026) and immediately mark disposition = "dnc" in the workbench.`
+    );
+    if (!ok) return;
+    download(file, toCsv(safe), "text/csv");
+    logLeadEvent("export", null, { label, count: safe.length, dropped });
+    $("exportNote").textContent = `Exported ${fmtNum(safe.length)} rows (${label})${dropped ? ` · ${fmtNum(dropped)} gated out` : ""}.`;
+    queueSave();
+  }
+
+  // ---------- Dispositions Import ----------
+  function importDispositions(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      let rows = [];
+      try { rows = parseCsvRows(String(reader.result || "")); }
+      catch (e) { $("exportNote").textContent = `Disposition import error: ${e.message}`; return; }
+      const byKey = new Map(), byAddr = new Map();
+      for (const l of state.leads.values()) {
+        byKey.set(l.lead_key, l);
+        if (l.address) byAddr.set(ENGINE.normAddr(l.address), l);
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      let matched = 0, dncN = 0, badN = 0, quotedN = 0, boundN = 0, xLoggedN = 0;
+      for (const r of rows) {
+        const k = String(r.lead_key || "").trim().toUpperCase();
+        let lead = (k && byKey.get(k)) || (r.address && byAddr.get(ENGINE.normAddr(r.address))) || null;
+        if (!lead) continue;
+        matched++;
+        const rawD = String(r.disposition || r.outcome || "").trim().toLowerCase().replace(/\s+/g, "_");
+        if (rawD === "dnc" || /opt.?out|do_not_call|litigator/.test(rawD)) {
+          lead.disposition = "dnc"; lead.phoneDnc = true;
+          state.tombstones.set(lead.lead_key, { reason: "disposition: dnc", date: today });
+          dncN++;
+        } else if (rawD === "bad_number" || /disconnect|invalid|wrong_number/.test(rawD)) {
+          lead.disposition = "bad_number"; lead.phone = null; lead.phoneStatus = "no-match"; lead.dncScrub = "invalid";
+          badN++;
+        } else if (rawD === "bound" || /closed|won/.test(rawD)) {
+          lead.disposition = "bound"; boundN++;
+        } else if (rawD === "quoted") {
+          lead.disposition = "quoted"; quotedN++;
+        } else if (rawD === "x_date_logged" || /x.?date|renewal/.test(rawD)) {
+          lead.disposition = "x_date_logged"; xLoggedN++;
+        } else if (rawD === "not_interested") {
+          lead.disposition = "not_interested";
+        }
+        const newX = ENGINE.fmtDate(r.x_date || "");
+        if (newX) { lead.x_date = newX; lead.x_date_manual = true; }
+        logLeadEvent("disposition", lead, { disposition: lead.disposition, x_date: lead.x_date });
+      }
+      renderResults(); queueSave();
+      $("exportNote").textContent = `Dispositions: ${fmtNum(matched)} matched · ${boundN} bound · ${quotedN} quoted · ${xLoggedN} x-date · ${badN} bad# · ${dncN} tombstoned DNC.`;
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- Lead Inspector Sheet (with editable x_date & disposition) ----------
+  function openSheet(l) {
+    if (!l) return;
+    const dispOpts = ENGINE.VALID_DISPOSITIONS.map(d => `<option value="${d}" ${l.disposition === d ? "selected" : ""}>${d}</option>`).join("");
+    const extraKv = l.line === "business_auto"
+      ? `<span class="k">USDOT / MC</span><span class="v">${esc(l.usdot || "—")}${l.mc_number ? ` · MC ${esc(l.mc_number)}` : ""}</span>
+         <span class="k">Fleet</span><span class="v">${fmtNum(l.power_units || 0)} units · ${fmtNum(l.total_drivers || 0)} drivers${l.cdl_drivers ? ` (${l.cdl_drivers} CDL)` : ""}</span>
+         ${l.authority_status ? `<span class="k">Authority</span><span class="v">${esc(l.authority_status)}</span>` : ""}
+         ${l.cargo_types ? `<span class="k">Cargo</span><span class="v">${esc(l.cargo_types)}</span>` : ""}`
+      : l.line === "commercial"
+      ? `<span class="k">Entity</span><span class="v">${esc(l.entity_type || "—")}${l.charter_no ? ` · Charter ${esc(l.charter_no)}` : ""}</span>
+         <span class="k">Trade</span><span class="v">${esc(l.trade_category || "—")}${l.permit_count ? ` · ${l.permit_count} permits (12m)` : ""}</span>
+         ${l.formation_date ? `<span class="k">Formed</span><span class="v">${esc(l.formation_date)}</span>` : ""}`
+      : `<span class="k">Occupancy</span><span class="v">${esc(l.occupancy || "unknown")}</span>
+         ${l.roof_window ? `<span class="k">Roof</span><span class="v">${esc(l.roof_window)}${l.roof_age_yrs != null ? ` (~${l.roof_age_yrs}y)` : ""}</span>` : ""}
+         ${l.deed_transfer_date ? `<span class="k">Deed date</span><span class="v">${esc(l.deed_transfer_date)}</span>` : ""}
+         ${l.estimated_value ? `<span class="k">Est. Value</span><span class="v">${fmtMoney(l.estimated_value)}</span>` : ""}`;
+
+    $("sheet").innerHTML = `
+      <button class="close" id="sheetClose" aria-label="Close">×</button>
+      <h3>${esc(LINE_LABELS[l.line] || l.line)} · ${esc(l.county)} County</h3>
+      <div class="addr-big">${esc(l.business_name || l.contact_name || l.address)}</div>
+      <div class="sub">${esc([l.address, l.city, l.state, l.zip].filter(Boolean).join(", "))}</div>
+      <div class="flags">
+        <span class="flagtag">${esc(l._tier)} · ${l._score}/100</span>
+        <span class="flagtag ${l.trigger_type === "fmcsa_pending_cancel" ? "urgent" : "good"}">${esc(l.trigger_type || "—")}</span>
+        ${l._bundleMatch ? `<span class="flagtag bundle">Multi-line bundle</span>` : ""}
+        ${l._tombstoned ? `<span class="flagtag urgent">TOMBSTONED DNC</span>` : ""}
+      </div>
+      <div class="kv">
+        <span class="k">Lead Key</span><span class="v">${esc(l.lead_key)}</span>
+        <span class="k">Contact</span><span class="v">${esc(l.contact_name || "—")}</span>
+        <span class="k">Phone</span><span class="v">${esc(l.phone || "—")} (${esc(ENGINE.dncStatusOf(l) || "none")})</span>
+        <span class="k">Email</span><span class="v">${esc(l.email || "—")}</span>
+        <span class="k">Why</span><span class="v" style="font-family:Inter,sans-serif">${esc(l._evidence)}</span>
+        ${extraKv}
+        <span class="k">Trigger Date</span><span class="v">${esc(l.trigger_date || "—")}</span>
+        <span class="k">Skip Trace</span><span class="v">${l.skipTraceNeeded === false ? "bypassed (direct contact)" : "eligible"}</span>
+      </div>
+      <div class="hr"></div>
+      <h3>Update X-Date &amp; Disposition</h3>
+      <div class="sedit">
+        <div><label for="sheetXDate">X-Date (Renewal)</label><input type="date" id="sheetXDate" value="${esc(l.x_date || "")}"></div>
+        <div><label for="sheetDisp">Disposition</label><select id="sheetDisp">${dispOpts}</select></div>
+      </div>
+      <button class="sbtn" id="sheetSave" style="background:var(--paper);color:var(--ink);border-color:var(--paper);margin-top:12px;">Save changes</button>
+      <a class="sbtn" href="${mapUrl(l)}" target="_blank" rel="noopener">Open in Google Maps</a>
+      <button class="sbtn" id="sheetDone">Close</button>`;
+    $("sheet").classList.add("open"); $("scrim").classList.add("open");
+    $("sheetClose").onclick = $("sheetDone").onclick = closeAll;
+    $("sheetSave").onclick = () => {
+      const xd = $("sheetXDate").value;
+      const disp = $("sheetDisp").value;
+      if (xd) { l.x_date = xd; l.x_date_manual = true; }
+      l.disposition = disp;
+      if (disp === "dnc") {
+        l.phoneDnc = true;
+        state.tombstones.set(l.lead_key, { reason: "agent opt-out / dnc", date: new Date().toISOString().slice(0, 10) });
+      } else if (disp === "bad_number") {
+        l.phone = null; l.phoneStatus = "no-match"; l.dncScrub = "invalid";
+      }
+      logLeadEvent("disposition_edit", l, { disposition: disp, x_date: l.x_date });
+      renderResults(); queueSave(); closeAll();
+    };
+  }
+
+  function openDrawer() { $("drawer").classList.add("open"); $("scrim").classList.add("open"); }
+  function closeAll() { $("drawer").classList.remove("open"); $("sheet").classList.remove("open"); $("scrim").classList.remove("open"); }
+
+  // ---------- persistence ----------
+  let saveTimer = null;
+  function queueSave() { if (!hasStorage) return; clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 600); }
+  async function doSave() {
+    if (!hasStorage) return;
+    try {
+      const cfg = {
+        sources: state.sources, enabled: [...state.enabled], newest: state.newest,
+        hiddenSources: [...state.hiddenSources], vertical: state.vertical,
+        since: $("since").value, until: $("until").value, maxRows: $("maxRows").value,
+        appToken: $("appToken").value, permitStackKey: $("permitStackKey").value, permitStackEnabled: state.permitStackEnabled,
+        psCity: $("psCity").value, psState: $("psState").value, psZip: $("psZip").value, psMinValue: $("psMinValue").value,
+        shovelsKey: $("shovelsKey").value, shovelsGeo: $("shovelsGeo").value, shovelsTagOv: $("shovelsTagOv").value, shovelsEnabled: state.shovelsEnabled,
+        tracerfyKey: $("tracerfyKey").value, enrichCap: $("enrichCap").value,
+        apifyToken: $("apifyToken").value, apifyActor: $("apifyActor").value, apifyCap: $("apifyCap").value, apifyFmt: state.apifyFmt,
+        rvKey: $("rvKey").value, rvSecret: $("rvSecret").value,
+      };
+      const cfgStr = JSON.stringify(cfg);
+      const persistRows = [...state.leads.values()].slice(0, LEADS_CAP);
+      const leadsStr = JSON.stringify(persistRows, (k, v) => k.startsWith("_") ? undefined : v);
+      const metaStr = JSON.stringify({
+        tombstones: Object.fromEntries(state.tombstones),
+        costs: state.costLog,
+        events: state.leadEvents.slice(0, 5000),
+      });
+      await storeSet(STORE_CFG, cfgStr);
+      await storeSet(STORE_LEADS, leadsStr);
+      await storeSet(STORE_META, metaStr);
+      $("saveNote").textContent = "saved";
+      setTimeout(() => { if ($("saveNote").textContent === "saved") $("saveNote").textContent = ""; }, 1500);
+      if (cloud.on()) {
+        cloudSyncStatus("syncing…");
+        try {
+          await cloud.push(STORE_CFG, cfgStr);
+          await cloud.push(STORE_LEADS, leadsStr);
+          await cloud.push(STORE_META, metaStr);
+          cloudSyncStatus("synced " + new Date().toLocaleTimeString());
+        } catch { cloudSyncStatus("offline — saved locally", true); }
+      }
+    } catch { $("saveNote").textContent = "save failed"; }
+  }
+  function cloudSyncStatus(msg, warn) {
+    if ($("syncNote")) { $("syncNote").textContent = msg; $("syncNote").style.color = warn ? "var(--brick)" : "var(--ink-faint)"; }
+    if ($("syncBadge")) $("syncBadge").textContent = cloud.on() ? "cloud" : "local only";
+  }
+
+  async function loadSaved() {
+    if (!hasStorage) return;
+    try {
+      const res = await storeGet(STORE_CFG);
+      if (res && res.value) {
+        const cfg = JSON.parse(res.value);
+        if (cfg.sources) state.sources = cfg.sources;
+        if (cfg.enabled) state.enabled = new Set(cfg.enabled);
+        if (cfg.newest) state.newest = cfg.newest;
+        if (cfg.hiddenSources) state.hiddenSources = new Set(cfg.hiddenSources);
+        if (cfg.vertical && ENGINE.VERTICALS[cfg.vertical]) { state.vertical = cfg.vertical; $("verticalSel").value = cfg.vertical; ENGINE.setVertical(cfg.vertical); }
+        for (const id of ["since","until","maxRows","appToken","permitStackKey","psCity","psState","psZip","psMinValue","shovelsKey","shovelsGeo","shovelsTagOv","tracerfyKey","enrichCap","apifyToken","apifyActor","apifyCap","rvKey","rvSecret"])
+          if (cfg[id] != null && $(id)) $(id).value = cfg[id];
+        if (typeof cfg.permitStackEnabled === "boolean") state.permitStackEnabled = cfg.permitStackEnabled;
+        if (typeof cfg.shovelsEnabled === "boolean") state.shovelsEnabled = cfg.shovelsEnabled;
+        if (cfg.apifyFmt) state.apifyFmt = cfg.apifyFmt;
+      }
+    } catch {}
+    try {
+      const res = await storeGet(STORE_META);
+      if (res && res.value) {
+        const meta = JSON.parse(res.value);
+        if (meta.tombstones) state.tombstones = new Map(Object.entries(meta.tombstones));
+        if (Array.isArray(meta.costs)) state.costLog = meta.costs;
+        if (Array.isArray(meta.events)) state.leadEvents = meta.events;
+      }
+    } catch {}
+    try {
+      const res = await storeGet(STORE_LEADS);
+      if (res && res.value) {
+        const arr = JSON.parse(res.value);
+        for (const l of arr) {
+          l.lead_key = l.lead_key || ENGINE.leadKey(l);
+          state.leads.set(l.lead_key, l);
+        }
+      }
+    } catch {}
+    $("apifyBtn").disabled = !$("apifyToken").value.trim();
+    $("dncBtn").disabled = !($("rvKey").value.trim() && $("rvSecret").value.trim());
+  }
+
+  // ---------- event wiring ----------
+  $("drawerOpen").addEventListener("click", openDrawer);
+  $("drawerClose").addEventListener("click", closeAll);
+  $("scrim").addEventListener("click", closeAll);
+  addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+
+  $("importFmcsaBtn").addEventListener("click", () => $("fmcsaFile").click());
+  $("fmcsaFile").addEventListener("change", e => { if (e.target.files[0]) handleFileImport(e.target.files[0], "fmcsa", $("fmcsaNote")); e.target.value = ""; });
+  $("importDeedBtn").addEventListener("click", () => $("deedFile").click());
+  $("deedFile").addEventListener("change", e => { if (e.target.files[0]) handleFileImport(e.target.files[0], "deed", $("deedNote")); e.target.value = ""; });
+  $("importSosBtn").addEventListener("click", () => $("sosFile").click());
+  $("sosFile").addEventListener("change", e => { if (e.target.files[0]) handleFileImport(e.target.files[0], "sos", $("sosNote")); e.target.value = ""; });
+  $("harvestContractorsBtn").addEventListener("click", onHarvestContractors);
+
+  $("addBtn").addEventListener("click", onAddMarket);
+  $("addInput").addEventListener("keydown", e => { if (e.key === "Enter") onAddMarket(); });
+  $("pullBtn").addEventListener("click", onPull);
+  $("verticalSel").addEventListener("change", () => { state.vertical = $("verticalSel").value; ENGINE.setVertical(state.vertical); renderMarkets(); queueSave(); });
+
+  $("figures").addEventListener("click", e => {
+    const b = e.target.closest(".pl"); if (!b) return;
+    const k = b.dataset.stage || null;
+    state.stageFilter = state.stageFilter === k ? null : k;
+    renderResults();
+  });
+  $("countyBar").addEventListener("click", e => {
+    const b = e.target.closest("button[data-county]"); if (!b) return;
+    state.countyFilter = b.dataset.county;
+    renderResults();
+  });
+  $("seg").addEventListener("click", e => {
+    const b = e.target.closest("button[data-seg]"); if (!b) return;
+    state.seg = state.seg === b.dataset.seg ? "all" : b.dataset.seg;
+    renderResults();
+  });
+  $("search").addEventListener("input", renderTable);
+  $("hideDnc").addEventListener("change", renderTable);
+  $("ownerOccOnly").addEventListener("change", renderTable);
+  $("bundleOnly").addEventListener("change", renderTable);
+  document.querySelectorAll("#tierChips .chip").forEach(ch => ch.addEventListener("click", () => {
+    const t = ch.dataset.tier;
+    state.hiddenTiers.has(t) ? state.hiddenTiers.delete(t) : state.hiddenTiers.add(t);
+    ch.setAttribute("aria-pressed", String(!state.hiddenTiers.has(t)));
+    renderTable();
+  }));
+  document.querySelectorAll("#leadTable thead th.sortable").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.key;
+    if (state.sortKey === k) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+    else { state.sortKey = k; state.sortDir = k === "score" ? "desc" : "asc"; }
+    renderTable();
+  }));
+
+  $("verifyBtn").addEventListener("click", onVerifyAddresses);
+  $("enrichBtn").addEventListener("click", onEnrichPhones);
+  $("apifyBtn").addEventListener("click", onApifyEnrich);
+  $("apifyResetMisses").addEventListener("click", () => {
+    const misses = filteredLeads().filter(l => l.phoneStatus === "no-match");
+    if (!misses.length) { $("apifyNote").textContent = "no no-match rows in view"; return; }
+    for (const l of misses) delete l.phoneStatus;
+    $("apifyNote").textContent = `cleared ${fmtNum(misses.length)} no-match stamps`;
+    renderResults(); queueSave();
+  });
+  $("dncBtn").addEventListener("click", onDncScrub);
+
+  $("exportCsv").addEventListener("click", () => performExport(filteredLeads(), `mo_insurance_leads_${new Date().toISOString().slice(0, 10)}.csv`, "Filtered view"));
+  $("queueRow").addEventListener("click", e => {
+    const b = e.target.closest("[data-queue]"); if (!b || b.disabled) return;
+    const q = ENGINE.AGENT_QUEUES.find(x => x.id === b.dataset.queue);
+    if (!q) return;
+    performExport(allLeads().filter(l => q.test(l)), `${q.file}_${new Date().toISOString().slice(0, 10)}.csv`, q.label);
+  });
+  $("todoList").addEventListener("click", e => {
+    const a = e.target.closest("a[data-act]"); if (!a) return;
+    e.preventDefault();
+    const act = a.dataset.act;
+    if (act === "drawer") openDrawer();
+    else if (act === "pull") $("pullBtn").click();
+    else if (act === "scrub") { if (!$("dncBtn").disabled) $("dncBtn").click(); else openDrawer(); }
+    else if (act === "enrich") { const b = $("apifyToken").value.trim() ? $("apifyBtn") : $("enrichBtn"); if (!b.disabled) b.click(); else openDrawer(); }
+    else if (act.startsWith("queue:")) { const b = document.querySelector(`.packbtn[data-queue="${act.slice(6)}"]`); if (b && !b.disabled) b.click(); }
+  });
+
+  $("importDispBtn").addEventListener("click", () => $("dispFile").click());
+  $("dispFile").addEventListener("change", e => { if (e.target.files[0]) importDispositions(e.target.files[0]); e.target.value = ""; });
+  $("exportEventsBtn").addEventListener("click", () => {
+    if (!state.leadEvents.length) { $("exportNote").textContent = "No events yet."; return; }
+    const cols = ["event_id","ts","type","lead_key","line","county","tier","score","disposition","label","count"];
+    const csv = [cols.join(","), ...state.leadEvents.map(ev => cols.map(c => JSON.stringify(ev[c] ?? "")).join(","))].join("\r\n");
+    download(`mo_insurance_events_${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv");
+  });
+
+  $("exportCfg").addEventListener("click", () => download("mo_sources.json", JSON.stringify(state.sources, null, 2), "application/json"));
+  $("importCfg").addEventListener("click", () => $("cfgFile").click());
+  $("cfgFile").addEventListener("change", async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const imp = JSON.parse(await file.text());
+      for (const [slug, cfg] of Object.entries(imp)) if (cfg && cfg.kind && cfg.url) { state.sources[slug] = cfg; state.enabled.add(slug); }
+      renderMarkets(); queueSave();
+    } catch { ledgerLog("failed", "Invalid markets JSON"); }
+    e.target.value = "";
+  });
+
+  let resetArmed = false;
+  $("resetData").addEventListener("click", async () => {
+    if (!resetArmed) {
+      resetArmed = true; $("resetData").textContent = "Click again to confirm";
+      setTimeout(() => { resetArmed = false; $("resetData").textContent = "Reset data"; }, 4000);
+      return;
+    }
+    resetArmed = false; $("resetData").textContent = "Reset data";
+    state.sources = structuredClone(ENGINE.BUILTIN_SOURCES);
+    state.enabled = new Set(Object.keys(ENGINE.BUILTIN_SOURCES));
+    state.newest = {}; state.pullStat = {}; state.leads.clear(); state.tombstones.clear();
+    state.costLog = []; state.leadEvents = []; state.hiddenSources.clear(); state.hiddenTiers.clear();
+    if (hasStorage) { await storeDelete(STORE_CFG); await storeDelete(STORE_LEADS); await storeDelete(STORE_META); }
+    renderMarkets(); renderResults();
+  });
+
+  for (const id of ["since","until","maxRows","appToken","psCity","psState","psZip","psMinValue","shovelsGeo","shovelsTagOv","enrichCap","apifyActor","apifyCap"])
+    $(id).addEventListener("change", queueSave);
+  $("permitStackKey").addEventListener("input", () => { renderMarkets(); queueSave(); });
+  $("shovelsKey").addEventListener("input", () => { renderMarkets(); queueSave(); });
+  $("tracerfyKey").addEventListener("input", () => { updateEnrichUI(filteredLeads()); queueSave(); });
+  $("apifyToken").addEventListener("input", () => { $("apifyBtn").disabled = !$("apifyToken").value.trim(); queueSave(); });
+  $("rvKey").addEventListener("input", () => { $("dncBtn").disabled = !($("rvKey").value.trim() && $("rvSecret").value.trim()); queueSave(); });
+  $("rvSecret").addEventListener("input", () => { $("dncBtn").disabled = !($("rvKey").value.trim() && $("rvSecret").value.trim()); queueSave(); });
+
+  function applySyncFields() {
+    cloud.url = $("syncUrl").value.trim(); cloud.token = $("syncToken").value.trim(); cloud.save();
+    cloudSyncStatus(cloud.on() ? "connected" : "local only");
+  }
+  $("syncUrl").addEventListener("change", applySyncFields);
+  $("syncToken").addEventListener("change", applySyncFields);
+  $("syncNowBtn").addEventListener("click", async () => {
+    applySyncFields();
+    if (!cloud.on()) { cloudSyncStatus("enter URL and token first", true); return; }
+    try { const h = await cloud.health(); if (!h || !h.ok) throw new Error(); await doSave(); }
+    catch { cloudSyncStatus("sync API unreachable", true); }
+  });
+
+  (async () => {
+    if (inIframe) $("sandboxNotice").hidden = false;
+    $("syncUrl").value = cloud.url || "";
+    $("syncToken").value = cloud.token || "";
+    cloudSyncStatus(cloud.on() ? "connected" : "local only");
+    renderMarkets();
+    await loadSaved();
+    renderMarkets();
+    renderResults();
+  })();
+})();
+</script>
+</body>
+</html>
