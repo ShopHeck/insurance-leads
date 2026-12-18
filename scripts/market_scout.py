@@ -6,12 +6,32 @@ permit datasets on Socrata and ArcGIS Hub.
 Stdlib Python only. Run: python3 scripts/market_scout.py
 """
 import json
+import os
+import ssl
 import sys
 import time
 import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "mo-insurance-desk-market-scout/1.0"}
+
+
+def ssl_context():
+    ctx = ssl.create_default_context()
+    for candidate in (
+        "/opt/homebrew/etc/ca-certificates/cert.pem",
+        "/usr/local/etc/ca-certificates/cert.pem",
+        "/etc/ssl/cert.pem",
+    ):
+        if os.path.isfile(candidate):
+            try:
+                ctx.load_verify_locations(cafile=candidate)
+            except Exception:
+                pass
+    return ctx
+
+
+SSL_CTX = ssl_context()
 DESC_HINTS = ("description", "work_desc", "workdesc", "scope", "permit_type",
               "permittype", "type", "class", "project_name", "subtype", "comments")
 DATE_HINTS = ("issue", "issued", "date")
@@ -41,7 +61,7 @@ def get(url, params=None, timeout=25):
     if params:
         url += "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as r:
         return json.loads(r.read().decode())
 
 

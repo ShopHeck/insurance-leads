@@ -21,12 +21,63 @@ import datetime
 import json
 import os
 import re
+import ssl
 import sys
 import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "mo-insurance-desk-fmcsa/1.0"}
 FMCSA_SOCRATA_URL = "https://data.transportation.gov/resource/az4n-8mr2.json"
+# Missouri FIPS county codes in DOT FMCSA census (phy_cnty)
+TARGET_COUNTY_FIPS = {"189": "St. Louis", "099": "Jefferson", "187": "St. Francois"}
+
+CARGO_FLAGS = [
+    ("crgo_genfreight", "General Freight"),
+    ("crgo_household", "Household Goods"),
+    ("crgo_metalsheet", "Metal/Sheets/Coils"),
+    ("crgo_motoveh", "Motor Vehicles"),
+    ("crgo_drivetow", "Driveaway/Towaway"),
+    ("crgo_logpole", "Logs/Poles/Lumber"),
+    ("crgo_bldgmat", "Building Materials"),
+    ("crgo_mobilehome", "Mobile Homes"),
+    ("crgo_machlrg", "Machinery/Large Objects"),
+    ("crgo_produce", "Fresh Produce"),
+    ("crgo_liqgas", "Liquids/Gases"),
+    ("crgo_intermodal", "Intermodal"),
+    ("crgo_passengers", "Passengers"),
+    ("crgo_oilfield", "Oilfield"),
+    ("crgo_livestock", "Livestock"),
+    ("crgo_grainfeed", "Grain/Feed/Hay"),
+    ("crgo_coalcoke", "Coal/Coke"),
+    ("crgo_meat", "Meat"),
+    ("crgo_garbage", "Garbage/Refuse"),
+    ("crgo_usmail", "US Mail"),
+    ("crgo_chem", "Chemicals"),
+    ("crgo_drybulk", "Commodities Dry Bulk"),
+    ("crgo_coldfood", "Refrigerated Food"),
+    ("crgo_beverages", "Beverages"),
+    ("crgo_paperprod", "Paper Products"),
+    ("crgo_utility", "Utilities"),
+    ("crgo_farmsupp", "Farm Supplies"),
+    ("crgo_construct", "Construction"),
+    ("crgo_waterwell", "Water Well"),
+    ("crgo_cargoothr", "Other"),
+]
+
+
+def ssl_context():
+    ctx = ssl.create_default_context()
+    for candidate in (
+        "/opt/homebrew/etc/ca-certificates/cert.pem",
+        "/usr/local/etc/ca-certificates/cert.pem",
+        "/etc/ssl/cert.pem",
+    ):
+        if os.path.isfile(candidate):
+            try:
+                ctx.load_verify_locations(cafile=candidate)
+            except Exception:
+                pass
+    return ctx
 
 TARGET_COUNTIES = ("St. Louis", "Jefferson", "St. Francois")
 
@@ -181,7 +232,8 @@ def normalize_carrier(row, today_iso):
     city = str(pick(row, ["phy_city", "city"])).strip()
     zip_code = re.sub(r"\D", "", str(pick(row, ["phy_zip", "zip", "zip_code"])))[:5]
     county_raw = str(pick(row, ["phy_county", "county"])).strip()
-    county = classify_missouri_county(county_raw, city, zip_code)
+    fips_raw = str(pick(row, ["phy_cnty"])).strip().zfill(3) if pick(row, ["phy_cnty"]) else ""
+    county = TARGET_COUNTY_FIPS.get(fips_raw) or classify_missouri_county(county_raw, city, zip_code)
 
     officer = str(pick(row, ["company_officer_1", "officer_1", "contact_name"])).strip()
     phone = str(pick(row, ["phone", "telephone"])).strip()
@@ -190,11 +242,13 @@ def normalize_carrier(row, today_iso):
 
     power_units = to_int(pick(row, ["power_units", "nbr_power_unit"]))
     total_drivers = to_int(pick(row, ["total_drivers", "driver_total"]))
-    cdl_drivers = to_int(pick(row, ["cdl_drivers"]))
+    cdl_drivers = to_int(pick(row, ["total_cdl", "cdl_drivers"]))
     mc_number = str(pick(row, ["mc_number", "docket_number", "docket1"])).strip()
     carrier_op = str(pick(row, ["carrier_operation", "carrier_op"])).strip()
-    authority_status = str(pick(row, ["authority_status", "common_stat", "status_code"])).strip()
+    authority_status = str(pick(row, ["classdef", "authority_status", "common_stat", "status_code"])).strip()
     cargo_types = str(pick(row, ["cargo_types", "cargo_carried"])).strip()
+    if not cargo_types:
+        cargo_types = ", ".join(label for col, label in CARGO_FLAGS if str(row.get(col) or "").upper() == "X")
 
     pending_cancel = parse_date(pick(row, ["pending_cancel_date", "cancel_effective_date", "cancel_date"]))
     renewal_date = parse_date(pick(row, ["renewal_date", "insurance_renewal_date", "policy_renewal_date", "x_date"]))
@@ -253,23 +307,27 @@ def normalize_carrier(row, today_iso):
     }
 
 
-def fetch_live_fmcsa(limit=2000, app_token=""):
+def fetch_live_fmcsa(limit=2000, app_token="", all_mo=False):
     rows = []
     offset = 0
     page_size = min(1000, limit)
     headers = dict(UA)
     if app_token:
         headers["X-App-Token"] = app_token
+    where = "phy_state='MO' AND status_code='A'"
+    if not all_mo:
+        where += " AND phy_cnty IN ('189','099','187')"
+    ctx = ssl_context()
     while len(rows) < limit:
         params = {
-            "$where": "phy_state='MO'",
+            "$where": where,
             "$order": "add_date DESC",
             "$limit": min(page_size, limit - len(rows)),
             "$offset": offset,
         }
         url = FMCSA_SOCRATA_URL + "?" + urllib.parse.urlencode(params)
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with urllib.request.urlopen(req, timeout=30, context=ctx) as resp:
             batch = json.loads(resp.read().decode("utf-8"))
         if not isinstance(batch, list) or not batch:
             break
@@ -305,7 +363,7 @@ def main():
         print(f"Loaded {len(raw_rows):,} rows from {args.input}", file=sys.stderr)
     else:
         print(f"Fetching up to {args.limit:,} MO FMCSA rows from DOT Socrata...", file=sys.stderr)
-        raw_rows = fetch_live_fmcsa(limit=args.limit, app_token=args.app_token)
+        raw_rows = fetch_live_fmcsa(limit=args.limit, app_token=args.app_token, all_mo=args.all_mo)
         print(f"Fetched {len(raw_rows):,} MO rows from DOT Socrata", file=sys.stderr)
 
     dedup = {}

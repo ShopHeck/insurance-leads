@@ -5,12 +5,32 @@ Checks newest record dates for Missouri open-data sources mirrored from
 BUILTIN_SOURCES in index.html. Stdlib Python only.
 """
 import json
+import os
+import ssl
 import time
 import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "mo-insurance-desk-watch/1.0"}
 STALE_DAYS = 45
+
+
+def ssl_context():
+    ctx = ssl.create_default_context()
+    for candidate in (
+        "/opt/homebrew/etc/ca-certificates/cert.pem",
+        "/usr/local/etc/ca-certificates/cert.pem",
+        "/etc/ssl/cert.pem",
+    ):
+        if os.path.isfile(candidate):
+            try:
+                ctx.load_verify_locations(cafile=candidate)
+            except Exception:
+                pass
+    return ctx
+
+
+SSL_CTX = ssl_context()
 
 SOURCES = [
     ("st_louis_county_mo", "arcgis",
@@ -26,7 +46,7 @@ def get(url, params=None, timeout=25):
     if params:
         url += "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as r:
         return json.loads(r.read().decode())
 
 
